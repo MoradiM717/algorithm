@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CF 2048C · Kevin and Binary Strings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF3F1; --grid:#D7E2DE; --panel:#F9FCFB; --line:#C6D4CF;
+  --ink:#16302A; --muted:#566C65;
+  --pine:#1E7A52; --pine-soft:rgba(30,122,82,.20); --pine-done:rgba(30,122,82,.45);
+  --magenta:#C2185B; --magenta-soft:rgba(194,24,91,.35);
+  --cyan:#0E7C99; --yellow:#C99400;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+    --ink:#E2EEEA; --muted:#94A9A1;
+    --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+    --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+    --cyan:#4FC3DE; --yellow:#F0C24A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+  --ink:#E2EEEA; --muted:#94A9A1;
+  --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+  --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+  --cyan:#4FC3DE; --yellow:#F0C24A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.85}
+main{max-width:940px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+h1 .en{display:block;direction:ltr;text-align:right;font-weight:500;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:6px}
+h2{font-size:22px;font-weight:700;margin:48px 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+code,.num{font-family:"Vazirmatn",ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.92em}
+
+.statement{border-inline-start:4px solid var(--pine);padding:4px 16px;margin:18px 0 6px}
+.statement p{margin-bottom:6px}
+
+/* stage */
+.stage{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
+.tabs .lbl{color:var(--muted);font-size:14px;margin-inline-end:4px}
+button,select,textarea,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.board{position:relative;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px}
+.board svg{display:block;width:100%;height:auto}
+.badge{position:absolute;top:10px;inset-inline-start:10px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.caption{padding:14px 16px;border-top:1px solid var(--line);min-height:96px}
+.caption .k{font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:var(--paper);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.progress{flex:1;min-width:120px;display:flex;gap:3px;direction:ltr}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--pine)}
+.sum{font-weight:700;white-space:nowrap}
+.mode{display:flex;gap:6px;margin-inline-start:auto}
+.warn{display:none;padding:10px 16px;border-top:1px solid var(--line);background:var(--magenta-soft)}
+.warn.show{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:0 16px 12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+
+/* svg classes */
+.br{fill:var(--pine-soft);stroke:var(--pine);stroke-width:1.6}
+.ghost{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.cap{fill:var(--magenta-soft);stroke:var(--magenta);stroke-width:1.8}
+.union{fill:var(--pine);opacity:.85;stroke:var(--pine);stroke-width:.6}
+.done{fill:var(--pine-done);stroke:none}
+.cur{fill:var(--pine);opacity:.9}
+.nextT{fill:none;stroke:var(--cyan);stroke-width:2}
+.cut{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:6 4}
+.trunk{stroke:var(--ink);stroke-width:2}
+.tick{fill:var(--muted);font-size:12px;font-family:Vazirmatn,sans-serif}
+.tickline{stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 4;opacity:.6}
+.lab-t{fill:var(--ink);font-size:13px;font-family:Vazirmatn,sans-serif;font-weight:700}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .55s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .6s ease-out}
+.pulse{animation:pulse 1.4s ease-in-out 2}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.grow,.fade,.pulse{animation:none}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.lab .board{border-inline-end:1px solid var(--line)}
+.lab .side{padding:16px}
+.slider{margin-bottom:12px}
+.slider label{display:flex;justify-content:space-between;font-size:14px}
+.slider input{width:100%;accent-color:var(--pine)}
+table.read{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.read td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.read td:last-child{text-align:left;font-weight:700}
+@media (max-width:720px){.lab{grid-template-columns:1fr}.lab .board{border-inline-end:none;border-bottom:1px solid var(--line)}}
+
+/* custom */
+.custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:10px}
+.custom textarea{direction:ltr;width:min(100%,320px);height:72px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;resize:vertical}
+.err{color:var(--magenta);font-size:14px}
+
+/* hints */
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:1.4em;color:var(--pine)}
+details[open] summary::before{content:"−"}
+details>div{padding-bottom:12px}
+.formula{direction:ltr;text-align:center;font-size:18px;margin:8px 0;font-weight:700}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+
+.ghost2{fill:var(--panel);stroke:var(--line);stroke-width:1}
+.nextT2{fill:var(--panel);stroke:var(--cyan);stroke-width:2.6}
+.sub2{fill:rgba(14,124,153,.16);stroke:var(--cyan);stroke-width:1.6}
+.pad{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+.bit{fill:var(--ink);font-family:Vazirmatn,monospace;font-weight:700}
+.padt{fill:var(--muted);opacity:.55;font-family:Vazirmatn,monospace}
+.onesBox{fill:none;stroke:var(--yellow);stroke-width:2;stroke-dasharray:5 3}
+.brA{stroke:var(--pine);stroke-width:2}.brAT{fill:var(--pine);font-family:Vazirmatn,sans-serif;font-weight:700}
+.brB{stroke:var(--cyan);stroke-width:2}.brBT{fill:var(--cyan);font-family:Vazirmatn,sans-serif;font-weight:700}
+.barN{fill:var(--line)}.barBest{fill:var(--pine)}.barCur{fill:var(--cyan)}
+</style>
+</head>
+<body>
+<main>
+  <h1>یه رشته‌ی باینری، دو تا تیکه ازش،<br>و یه XOR که باید بزرگ‌ترین باشه
+    <span class="en">Codeforces 2048C · Kevin and Binary Strings</span></h1>
+
+  <div class="statement">
+    <p>یه binary string به اسم <code>s</code> داریم که <b>همیشه با 1 شروع می‌شه</b>. باید دو تا substring غیرخالی ازش انتخاب کنی (می‌تونن overlap داشته باشن، حتی کاملاً یکی باشن). هر کدوم رو مثل یه عدد باینری می‌خونیم — leading zero هم مجازه.</p>
+    <p>هدف: XOR این دو عدد <b>ماکسیمم</b> بشه. output برای هر test چهار عدد <code>l1 r1 l2 r2</code> ـه (1-indexed) و هر جواب بهینه‌ای قبوله. <code>|s| ≤ 5000</code> و مجموع طول‌ها روی همه‌ی testها هم <code>≤ 5000</code> — یعنی <code>O(n²)</code> راحت جا می‌شه.</p>
+  </div>
+
+  <section class="stage" aria-label="انیمیشن">
+    <div class="tabs" id="tabs"><span class="lbl">test:</span></div>
+    <div class="board">
+      <svg id="board" viewBox="0 0 640 440" direction="ltr" role="img" aria-label="رشته‌ی s، دو substring راست‌چین شده و XOR آن‌ها"></svg>
+      <span class="badge" id="badge" hidden>رشته طولانیه، خونه‌ها کوچیک رسم شدن</span>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--pine)">substring اول (A) / بیت 1 توی XOR</span>
+      <span style="--c:var(--cyan)">substring دوم (B) / اولین 0</span>
+      <span style="--c:var(--magenta)">تله / حالت غلط</span>
+      <span style="--c:var(--muted)">leading zero (padding)</span>
+    </div>
+    <div class="caption" id="caption"></div>
+    <div class="warn" id="warn">
+      حالت «مسیر حل» الگوریتم رو قدم‌به‌قدم لو می‌ده. اگه می‌خوای خودت به ایده برسی، اول آزمایشگاه و hintها رو امتحان کن.
+      <button class="btn" id="unlock">باشه، نشونم بده</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="reset">⟲ از اول</button>
+      <button class="btn" id="prev">قبلی</button>
+      <button class="btn primary" id="play">پخش</button>
+      <button class="btn" id="next">بعدی</button>
+      <select id="speed" aria-label="سرعت"><option value="0.5">آهسته</option><option value="1" selected>عادی</option><option value="2">سریع</option></select>
+      <div class="progress" id="progress"></div>
+      <span class="sum" id="sum"></span>
+      <div class="mode">
+        <button class="chip" id="mProblem" aria-pressed="true">صورت مسئله</button>
+        <button class="chip" id="mSolution" aria-pressed="false">مسیر حل (spoiler)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="custom">
+    <textarea id="customIn" aria-label="test دلخواه" spellcheck="false">1100010001101</textarea>
+    <div>
+      <button class="btn" id="customBtn">رسم test دلخواه</button>
+      <p class="err" id="customErr"></p>
+      <p style="font-size:14px;color:var(--muted)">فرمت عین input سؤال: فقط خود string (یه test، بدون خط t). حداکثر ۶۰ کاراکتر برای رسم.</p>
+    </div>
+  </div>
+
+  <h2>آزمایشگاه: substring اول کل رشته‌ست، دومی رو تو تکون بده</h2>
+  <p>اینجا A همیشه کل <code>s</code> ـه. با sliderها طول و شروع B رو عوض کن و ببین XOR چی می‌شه. به ردیف «اولین 0ِ s» و «تعداد 1های اول XOR» دقت کن، و به نمودار پایین شکل: برای هر <code>len</code> بهترین شروع رو حساب کرده و نشون می‌ده XOR با چندتا 1 پشت‌سرهم شروع می‌شه. کدوم <code>len</code> قله‌ست؟ چرا اون؟ چندتا string مختلف امتحان کن.</p>
+  <section class="lab">
+    <div class="board"><svg id="labSvg" viewBox="0 0 380 330" direction="ltr" role="img" aria-label="آزمایشگاه XOR"></svg></div>
+    <div class="side">
+      <div class="slider"><label><span>string <code>s</code></span></label>
+        <input type="text" id="ls" value="1100010001101" spellcheck="false" style="direction:ltr;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:4px 10px"></div>
+      <div class="slider"><label><span>طول B · <code>len</code></span><b class="num" id="lenV"></b></label><input type="range" id="len" min="1" max="13" step="1" value="4"></div>
+      <div class="slider"><label><span>شروع B · <code>l2</code></span><b class="num" id="l2V"></b></label><input type="range" id="l2" min="1" max="10" step="1" value="1"></div>
+      <p class="err" id="labErr"></p>
+      <table class="read" id="read"></table>
+    </div>
+  </section>
+
+  <h2>Hintها (به ترتیب باز کن)</h2>
+  <details><summary>Hint ۱ · جواب حداکثر چند بیت داره؟</summary><div><p>XOR دو تا عدد که هر کدوم حداکثر <code>n</code> بیت دارن، حداکثر <code>n</code> بیته. بیت شماره‌ی <code>n</code>ـم (از راست) فقط وقتی می‌تونه 1 باشه که یکی از دو substring طولش <code>n</code> باشه. چندتا substring به طول <code>n</code> وجود داره؟</p></div></details>
+  <details><summary>Hint ۲ · بعد از اون، فقط یه چیز مهمه</summary><div><p>پس A = کل <code>s</code>. حالا <code>s</code> رو این شکلی ببین: یه بلوک از 1ها اول کار، بعد <b>اولین 0</b> (بگیم توی ستون <code>p</code>)، بعد هر چی. بیت‌های قبل از <code>p</code> همین الان توی A یک‌ان؛ اولین جایی که XOR می‌تونه «برنده» بشه ستون <code>p</code>ـه. B از کجا باید شروع بشه که 1ِ اولش دقیقاً بیفته روی ستون <code>p</code>؟ (یادت باشه B راست‌چین می‌شه.)</p></div></details>
+  <details><summary>Hint ۳ · طول ثابت شد، حالا فقط شروع</summary><div><div class="formula">len(B) = n − p + 1</div><p>با طول ثابت، هر شروع <code>l2</code> در بازه‌ی <code>1..p-1</code> رو امتحان کن (همشون با 1 شروع می‌شن) و بهترین XOR رو نگه دار. حداکثر <code>n</code> کاندید، هر کدوم <code>O(n)</code> ⇒ <code>O(n²)</code> که با <code>Σn ≤ 5000</code> اوکیه. مقایسه رو می‌تونی روی خود stringهای XOR (هم‌طول) lexicographic انجام بدی.</p></div></details>
+  <details><summary>Hint ۴ · جاهایی که WA یا TLE می‌گیری</summary><div>
+    <p><b>همه‌ی بیت‌ها 1:</b> <code>s = "111"</code> هیچ 0ی نداره، <code>p</code> تعریف نمی‌شه. اونجا بهترین کار اینه که فقط کم‌ارزش‌ترین بیت رو خراب کنی: B = یه «1» تکی (مثلاً <code>1 n 1 1</code>). یادت نره <code>s.find('0') == -1</code> رو جدا هندل کنی.</p>
+    <p><b>n = 1:</b> <code>s = "1"</code> ⇒ تنها جواب <code>1 1 1 1</code> (XOR = 0) — جزو همون حالت بالاست، چک کن کدت براش خروجی معتبر بده.</p>
+    <p><b>پایتون:</b> <code>int(s, 2) ^ int(sub, 2)</code> برای ۵۰۰۰ بیت سریعه، ولی لازم نیست؛ مقایسه‌ی string هم کافیه. input رو با <code>sys.stdin.buffer.read().split()</code> بخون (stringها bytes می‌شن — <code>decode</code> یا مقایسه با <code>b'0'</code>) و خروجی‌ها رو جمع کن و آخر یه‌جا <code>print</code> کن. اندیس‌ها 1-indexed!</p>
+  </div></details>
+
+  <footer>B همیشه «راست‌چین» زیر A رسم می‌شه، چون XOR عددی از کم‌ارزش‌ترین بیت تراز می‌شه. خونه‌های خاکستری leading zeroی‌ان که فقط برای تراز اضافه شدن. برای stringهای بلندتر از ~۴۰ کاراکتر خونه‌ها ریز می‌شن و شماره‌ی ستون‌ها فقط هر ۵ تا یه بار نوشته می‌شه.</footer>
+</main>
+
+<script>
+(function(){
+/* ====== PROBLEM-SPECIFIC PART ====== */
+const SAMPLES=[
+ {s:"111",out:"2 2 1 3"},
+ {s:"1000",out:"1 3 1 4"},
+ {s:"10111",out:"1 5 1 4"},
+ {s:"11101",out:"3 4 1 5"},
+ {s:"1100010001101",out:"1 13 1 11"}
+];
+function parseTest(tok){
+  if(tok.length!==1) throw new Error("فقط یه string بده (بدون t و بدون فاصله).");
+  const s=tok[0];
+  if(!/^[01]+$/.test(s)) throw new Error("string فقط باید از 0 و 1 ساخته شده باشه.");
+  if(s[0]!=="1") throw new Error("طبق سؤال s باید با 1 شروع بشه.");
+  if(s.length>60) throw new Error(`طول ${s.length} زیاده؛ برای خوانایی حداکثر ۶۰ کاراکتر رسم می‌شه.`);
+  return {s,out:null};
+}
+function label(t){ return `n=${t.s.length}`; }
+
+// helpers on bit strings
+const padTo=(b,n)=>"0".repeat(n-b.length)+b;
+function xorStr(a,b,n){ a=padTo(a,n); b=padTo(b,n); let r=""; for(let i=0;i<n;i++) r+=(a[i]===b[i]?"0":"1"); return r; }
+const dec=b=>BigInt("0b"+b).toString();
+const strip=b=>{const k=b.indexOf("1"); return k<0?"0":b.slice(k);};
+const lead1=b=>{let k=0; while(k<b.length&&b[k]==="1") k++; return k;};
+function solve(s){ // returns {l1,r1,l2,r2} 1-indexed, x (n-bit xor string)
+  const n=s.length, p=s.indexOf("0");
+  if(p<0) return {l1:1,r1:n,l2:1,r2:1,x:xorStr(s,"1",n),p:-1,cands:[]};
+  const L=n-p; let best=null, bi=0; const cands=[];
+  for(let i=0;i<p;i++){ const x=xorStr(s,s.substr(i,L),n); cands.push({i,x}); if(best===null||x>best){best=x;bi=i;} }
+  return {l1:1,r1:n,l2:bi+1,r2:bi+L,x:best,p:p,L,cands};
+}
+
+// drawing
+const W=640;
+function geo(n){ const cw=Math.min(40,560/n); const x0=60+(580-cw*n)/2-30; return {cw,x0,fs:Math.max(8,Math.min(17,cw*.48))}; }
+function cell(g,c,y,ch,cls,txt){
+  const x=g.x0+c*g.cw, w=g.cw-3;
+  return `<rect x="${x+1.5}" y="${y}" width="${w}" height="${g.cw*0.9>34?34:g.cw*0.9}" rx="5" class="${cls}"/>`+
+   `<text x="${x+g.cw/2}" y="${y+(g.cw*0.9>34?34:g.cw*0.9)/2+g.fs*0.36}" text-anchor="middle" class="${txt||'bit'}" style="font-size:${g.fs}px">${ch}</text>`;
+}
+function rowLabel(y,t,h){ return `<text x="8" y="${y+h/2+5}" class="tick" style="font-size:13px;font-weight:700">${t}</text>`; }
+// sub: {l,r} 0-idx; align: "right"|"left"; kind: "A"|"B"; bad: magenta
+function subRow(g,n,s,sub,y,kind,align,bad){
+  const str=s.slice(sub.l,sub.r+1), L=str.length; let o="";
+  const off=align==="left"?0:n-L;
+  if(align!=="left") for(let c=0;c<off;c++) o+=cell(g,c,y,"0","pad","padt");
+  for(let k=0;k<L;k++) o+=cell(g,off+k,y,str[k],bad?"cap":(kind==="A"?"br":"sub2"));
+  return o;
+}
+function scene(t,o){
+  const s=t.s,n=s.length,g=geo(n),h=Math.min(34,g.cw*0.9); let v="";
+  const yS=58,yA=170,yB=230,yX=320;
+  // column indices
+  for(let c=0;c<n;c++){ if(g.cw>=16||(c+1)%5===0||c===0) v+=`<text x="${g.x0+c*g.cw+g.cw/2}" y="${yS-10}" text-anchor="middle" class="tick" style="font-size:${Math.min(12,g.cw*.5+4)}px">${c+1}</text>`; }
+  v+=rowLabel(yS,"s",h);
+  for(let c=0;c<n;c++){ let cls="ghost2"; if(o.hiZero===c) cls="nextT2"; v+=cell(g,c,yS,s[c],cls); }
+  if(o.hiOnes) v+=`<rect x="${g.x0+1}" y="${yS-3}" width="${o.hiOnes*g.cw-2}" height="${h+6}" rx="7" class="onesBox"/>`;
+  // brackets on s
+  const br=(sub,dy,cls,tx)=>{ const x1=g.x0+sub.l*g.cw+3,x2=g.x0+(sub.r+1)*g.cw-3,y=yS+h+dy;
+    return `<path d="M${x1} ${y-5}V${y}H${x2}V${y-5}" class="${cls}" fill="none"/><text x="${(x1+x2)/2}" y="${y+15}" text-anchor="middle" class="${cls}T" style="font-size:12px">${tx}</text>`; };
+  if(o.A) v+=br(o.A,8,"brA",`A = [${o.A.l+1}, ${o.A.r+1}]`);
+  if(o.B) v+=br(o.B,34,"brB",`B = [${o.B.l+1}, ${o.B.r+1}]`);
+  if(o.A){ v+=rowLabel(yA,"A",h); v+=subRow(g,n,s,o.A,yA,"A",o.align,o.bad); }
+  if(o.B){ v+=rowLabel(yB,"B",h); v+=subRow(g,n,s,o.B,yB,"B",o.align,o.bad); }
+  if(o.X!==undefined){
+    v+=`<line x1="${g.x0}" x2="${g.x0+n*g.cw}" y1="${yX-14}" y2="${yX-14}" class="trunk"/>`;
+    v+=rowLabel(yX,"A⊕B",h).replace('x="8"','x="2"');
+    for(let c=0;c<n;c++) v+=cell(g,c,yX,o.X[c],o.X[c]==="1"?(o.xBad?"cap":"done"):"pad",o.X[c]==="1"?"bit":"padt");
+    if(o.xNote) v+=`<text x="${W/2}" y="${yX+h+30}" text-anchor="middle" class="lab-t" style="font-size:14px">${o.xNote}</text>`;
+  }
+  if(o.mark!==undefined){ const x=g.x0+o.mark*g.cw; v+=`<line x1="${x+g.cw/2}" x2="${x+g.cw/2}" y1="${yS+h}" y2="${yX+h+4}" class="cut"/>`; }
+  return v;
+}
+function parseOut(out){ const [l1,r1,l2,r2]=out.split(" ").map(Number); return {A:{l:l1-1,r:r1-1},B:{l:l2-1,r:r2-1}}; }
+
+function frames(t,mode){
+  const s=t.s,n=s.length,F=[],sol=solve(s),big=n>40;
+  const best=sol.x, bestDec=dec(best);
+  let ref;
+  if(t.out){ ref=parseOut(t.out); } else ref={A:{l:sol.l1-1,r:sol.r1-1},B:{l:sol.l2-1,r:sol.r2-1}};
+  const outStr=t.out||`${sol.l1} ${sol.r1} ${sol.l2} ${sol.r2}`;
+  const subS=x=>s.slice(x.l,x.r+1);
+  if(mode==="problem"){
+    F.push({svg:scene(t,{}),distorted:big,caption:`<span class="k">input:</span> هر test فقط یه خط داره، همین string <code>s = ${s}</code> با <code>n = ${n}</code>. ستون‌ها رو 1-indexed شماره زدم چون output هم 1-indexed ـه (<code>l1 r1 l2 r2</code>).`,status:`n = ${n}`});
+    const full={l:0,r:n-1};
+    F.push({svg:scene(t,{A:full,B:full,align:"right",X:"0".repeat(n),xBad:true,xNote:"A ⊕ A = 0"}),distorted:big,
+      caption:`دو substring می‌تونن overlap داشته باشن — حتی می‌تونن <b>دقیقاً یکی</b> باشن. ولی هر عدد XOR خودش <b>0</b> می‌شه؛ پس «کل رشته دو بار» بدترین انتخابه. overlap مجازه، نه اینکه خوب باشه.`,status:"XOR = 0"});
+    F.push({svg:scene(t,{A:ref.A,B:ref.B,align:"left",bad:true}),distorted:big,
+      caption:`حالا جوابِ نمونه رو ببینیم: <code>${outStr}</code> ⇒ A = <code>${subS(ref.A)}</code>، B = <code>${subS(ref.B)}</code>. <span class="k" style="color:var(--magenta)">تله:</span> اگه این دوتا رو مثل string <b>از چپ</b> زیر هم بچینی و بیت‌به‌بیت XOR کنی، غلطه. XOR عددیه و از <b>کم‌ارزش‌ترین بیت (راست)</b> تراز می‌شه.`,status:"✗ چپ‌چین"});
+    F.push({svg:scene(t,{A:ref.A,B:ref.B,align:"right"}),distorted:big,
+      caption:`درستش: هر دو رو <b>راست‌چین</b> کن و جای خالی سمت چپ رو با leading zero (خاکستری) پر کن. A = <code>${strip(subS(ref.A))}</code>₂ = ${dec(subS(ref.A))}، B = <code>${strip(subS(ref.B))}</code>₂ = ${dec(subS(ref.B))}.`,status:"✓ راست‌چین"});
+    const xr=xorStr(subS(ref.A),subS(ref.B),n);
+    F.push({svg:scene(t,{A:ref.A,B:ref.B,align:"right",X:xr,xNote:`${strip(xr)}₂ = ${dec(xr)}`}),distorted:big,
+      caption:`XOR ستون‌به‌ستون: جایی که دو بیت فرق دارن 1 (سبز). نتیجه <code>${strip(xr)}</code>₂ = <b>${dec(xr)}</b>. این ماکسیمم ممکن برای <code>${s}</code> ـه (با brute force روی همه‌ی جفت‌ها چک شده: max = ${bestDec}). هر جفت دیگه‌ای که به همین ${bestDec} برسه هم قبوله.`,status:`max = ${bestDec}`});
+    // naive: two biggest numbers = whole and s[0..n-2]
+    if(n>=2){
+      const nA={l:0,r:n-1},nB={l:0,r:n-2}, nx=xorStr(s,s.slice(0,n-1),n), worse=nx<best;
+      F.push({svg:scene(t,{A:nA,B:nB,align:"right",X:nx,xBad:worse,xNote:`${dec(nx)} ${worse?"<":"="} ${bestDec}`}),distorted:big,
+        caption:worse?`<span class="k" style="color:var(--magenta)">ایده‌ی naive:</span> «دو تا بزرگ‌ترین عدد رو بردار» ⇒ کل رشته و <code>s[1..${n-1}]</code>. XOR می‌شه ${dec(nx)} که از ${bestDec} <b>کمتره</b>. بزرگ بودن خود عددها مهم نیست؛ مهم اینه که بیت‌های بالا با هم <b>فرق</b> داشته باشن.`
+          :`ایده‌ی naive «دو تا بزرگ‌ترین عدد» (کل رشته و <code>s[1..${n-1}]</code>) اینجا شانسی به ${bestDec} می‌رسه — ولی روی test ۵ (<code>1100010001101</code>) جواب نمی‌ده. چک کن!`,status:worse?"naive ✗":"naive (شانسی)"});
+    }
+    return F;
+  }
+  // ---- solution mode
+  const full={l:0,r:n-1};
+  F.push({svg:scene(t,{A:full,align:"right"}),distorted:big,
+    caption:`<span class="k">قدم ۱:</span> XOR دو عدد حداکثر <code>n = ${n}</code> بیت داره، و بیت ${n}ـم (چپ‌ترین) فقط وقتی 1 می‌شه که یکی از substringها طولش ${n} باشه. تنها substring به طول ${n} خود <code>s</code> ـه ⇒ <b>A = [1, ${n}]</b> همیشه. اگه B کوتاه‌تر باشه این بیت 1 می‌مونه.`,status:"A = [1, n]"});
+  if(sol.p<0){
+    const B={l:0,r:0};
+    F.push({svg:scene(t,{A:full,hiOnes:n,align:"right"}),distorted:big,
+      caption:`<span class="k">قدم ۲:</span> <code>${s}</code> اصلاً 0 نداره! A همین الان همه‌ش 1 ـه؛ هر B‌ای که XOR کنیم یه سری از این 1ها رو <b>صفر</b> می‌کنه. پس باید کم‌ضررترین رو بخوایم: فقط کم‌ارزش‌ترین بیت خراب بشه.`,status:"بدون 0"});
+    F.push({svg:scene(t,{A:full,B,align:"right",X:sol.x,xNote:`${strip(sol.x)}₂ = ${dec(sol.x)}`}),distorted:big,
+      caption:`B = یه «1» تکی (مثلاً <code>[1,1]</code>) ⇒ XOR = <code>${strip(sol.x)}</code>₂ = <b>${dec(sol.x)}</b>. جواب: <code>1 ${n} 1 1</code> (نمونه داده <code>${outStr}</code> — همون مقدار، فقط یه «1» دیگه).`,status:`جواب = ${dec(sol.x)}`});
+    return F;
+  }
+  const p=sol.p, L=sol.L;
+  F.push({svg:scene(t,{A:full,align:"right",hiOnes:p,hiZero:p}),distorted:big,
+    caption:`<span class="k">قدم ۲:</span> <code>s</code> با ${p} تا 1 شروع می‌شه (کادر) و <b>اولین 0</b> توی ستون <code>p = ${p+1}</code> ـه (آبی). این ${p} بیت اول توی A همین الان 1ان؛ اولین ستونی که XOR می‌تونه ازش «سود» کنه ستون ${p+1} ـه.`,status:`p = ${p+1}`});
+  F.push({svg:scene(t,{A:full,align:"right",hiOnes:p,hiZero:p,mark:p}),distorted:big,
+    caption:`<span class="k">قدم ۳:</span> B راست‌چین می‌شه، پس 1ِ اولِ B (چپ‌ترین بیتش) باید دقیقاً روی ستون ${p+1} بیفته — نه چپ‌تر (یکی از 1های بالایی خراب می‌شه) نه راست‌تر (ستون ${p+1} صفر می‌مونه). ⇒ <b>len(B) = n − p + 1 = ${n} − ${p+1} + 1 = ${L}</b>.`,status:`len(B) = ${L}`});
+  let bestX=null, bi=-1;
+  sol.cands.forEach(({i,x},k)=>{
+    const B={l:i,r:i+L-1}, better=(bestX===null||x>bestX);
+    if(better){bestX=x;bi=i;}
+    F.push({svg:scene(t,{A:full,B,align:"right",X:x,mark:p,xNote:`${strip(x)}₂ = ${dec(x)}${better?"  ← بهترین تا الان":""}`}),distorted:big,
+      caption:`<span class="k">قدم ۴ · کاندید ${k+1} از ${sol.cands.length}:</span> B = <code>[${i+1}, ${i+L}]</code> = <code>${s.substr(i,L)}</code>. XOR = <b>${dec(x)}</b>. ${better?(k===0?"اولین کاندید، فعلاً بهترینه.":"از بهترین قبلی بزرگ‌تره ⇒ جایگزین."):`از بهترین فعلی (${dec(bestX)}، B=[${bi+1}, ${bi+L}]) کوچیک‌تره ⇒ ردش کن.`} شروع B فقط می‌تونه <code>1..${p}</code> باشه چون طولش ثابته و باید با 1 شروع بشه.`,status:`best: B=[${bi+1},${bi+L}]`});
+  });
+  F.push({svg:scene(t,{A:full,B:{l:sol.l2-1,r:sol.r2-1},align:"right",X:best,xNote:`${strip(best)}₂ = ${dec(best)} ✓`}),distorted:big,
+    caption:`<span class="k">جواب:</span> <code>${sol.l1} ${sol.r1} ${sol.l2} ${sol.r2}</code> ⇒ XOR = <b>${bestDec}</b>. output نمونه <code>${outStr}</code> هم دقیقاً به ${bestDec} می‌رسه. کل کار: ${sol.cands.length} کاندید × <code>O(n)</code> ⇒ <code>O(n²)</code>.`,status:`جواب = ${bestDec}`});
+  return F;
+}
+
+// Lab
+function lab(){
+  const err=$("labErr"); err.textContent="";
+  let s=$("ls").value.trim();
+  if(!/^1[01]*$/.test(s)||s.length<2||s.length>18){ err.textContent="یه string با 0/1 بده که با 1 شروع بشه، طول ۲ تا ۱۸."; return; }
+  const n=s.length, lenI=$("len"), l2I=$("l2");
+  lenI.max=n; if(+lenI.value>n) lenI.value=n;
+  const len=+lenI.value; l2I.max=n-len+1; if(+l2I.value>n-len+1) l2I.value=n-len+1;
+  const l2=+l2I.value; $("lenV").textContent=len; $("l2V").textContent=l2;
+  const B=s.substr(l2-1,len), x=xorStr(s,B,n), p=s.indexOf("0");
+  const cw=Math.min(22,340/n), x0=(380-cw*n)/2, h=Math.min(22,cw*.95), fs=Math.max(9,Math.min(13,cw*.55));
+  const c=(col,y,ch,cls,tc)=>`<rect x="${x0+col*cw+1}" y="${y}" width="${cw-2}" height="${h}" rx="4" class="${cls}"/><text x="${x0+col*cw+cw/2}" y="${y+h/2+fs*.36}" text-anchor="middle" class="${tc||'bit'}" style="font-size:${fs}px">${ch}</text>`;
+  let v=""; const yS=22,yA=72,yB=102,yX=140;
+  for(let k=0;k<n;k++) v+=c(k,yS,s[k],k===p?"nextT2":"ghost2");
+  const bx1=x0+(l2-1)*cw+2,bx2=x0+(l2-1+len)*cw-2;
+  v+=`<path d="M${bx1} ${yS+h+3}V${yS+h+8}H${bx2}V${yS+h+3}" class="brB" fill="none"/>`;
+  for(let k=0;k<n;k++) v+=c(k,yA,s[k],"br");
+  for(let k=0;k<n;k++){ const j=k-(n-len); v+= j<0?c(k,yB,"0","pad","padt"):c(k,yB,B[j],"sub2"); }
+  v+=`<line x1="${x0}" x2="${x0+n*cw}" y1="${yX-6}" y2="${yX-6}" class="trunk"/>`;
+  for(let k=0;k<n;k++) v+=c(k,yX,x[k],x[k]==="1"?"done":"pad",x[k]==="1"?"bit":"padt");
+  [["s",yS],["A",yA],["B",yB],["⊕",yX]].forEach(([t,y])=>v+=`<text x="4" y="${y+h/2+4}" class="tick" style="font-weight:700">${t}</text>`);
+  // bars: for each length, best xor over starts → leading ones
+  const yb0=315, maxH=120; let bestAll=null;
+  const per=[]; for(let L=1;L<=n;L++){ let b=null; for(let i=0;i+L<=n;i++){ const xx=xorStr(s,s.substr(i,L),n); if(b===null||xx>b) b=xx; } per.push(b); if(bestAll===null||b>bestAll) bestAll=b; }
+  v+=`<text x="190" y="${yb0-maxH-12}" text-anchor="middle" class="tick">بهترین XOR برای هر len · ارتفاع = تعداد 1های اول</text>`;
+  per.forEach((b,k)=>{ const hh=Math.max(2,lead1(b)/n*maxH), cls=(k+1===len)?"barCur":(b===bestAll?"barBest":"barN");
+    v+=`<rect x="${x0+k*cw+2}" y="${yb0-hh}" width="${cw-4}" height="${hh}" rx="2" class="${cls}"/>`;
+    if(cw>=14||k%3===0) v+=`<text x="${x0+k*cw+cw/2}" y="${yb0+12}" text-anchor="middle" class="tick" style="font-size:10px">${k+1}</text>`; });
+  $("labSvg").innerHTML=v;
+  $("read").innerHTML=
+   `<tr><td>n</td><td class="num">${n}</td></tr>`+
+   `<tr><td>اولین 0ِ s (ستون)</td><td class="num">${p<0?"ندارد":p+1}</td></tr>`+
+   `<tr><td>B</td><td class="num">[${l2}, ${l2+len-1}] = ${B}</td></tr>`+
+   `<tr><td>A ⊕ B</td><td class="num">${strip(x)}₂ = ${dec(x)}</td></tr>`+
+   `<tr><td>تعداد 1های اول XOR</td><td class="num">${lead1(x)}</td></tr>`+
+   `<tr><td>بهترین XOR با همین len</td><td class="num">${dec(per[len-1])}</td></tr>`+
+   `<tr><td>بهترین XOR کل (هر len)</td><td class="num">${dec(bestAll)}${x===bestAll?" ✓ رسیدی!":""}</td></tr>`;
+}
+const LAB_INPUTS=["ls","len","l2"];
+/* ====== GENERIC ENGINE (keep) ====== */
+const $=id=>document.getElementById(id);
+let T=SAMPLES[0], mode="problem", step=0, timer=null, unlocked=false, F=[];
+function rebuild(){ F=frames(T,mode); step=Math.min(step,F.length-1); }
+function render(){
+  const f=F[step];
+  $("board").innerHTML=f.svg; $("caption").innerHTML=f.caption; $("sum").textContent=f.status||"";
+  $("badge").hidden=!f.distorted;
+  $("progress").innerHTML=F.map((_,k)=>`<i class="${k<=step?"on":""}"></i>`).join("");
+  $("prev").disabled=step===0; $("next").disabled=step>=F.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="پخش";}
+function play(){
+  if(timer){stop();return;}
+  if(step>=F.length-1) step=0;
+  $("play").textContent="توقف"; render();
+  timer=setInterval(()=>{ if(step>=F.length-1){stop();return;} step++; render(); },2200/parseFloat($("speed").value));
+}
+$("play").onclick=play;
+$("next").onclick=()=>{stop(); if(step<F.length-1){step++;render();}};
+$("prev").onclick=()=>{stop(); if(step>0){step--;render();}};
+$("reset").onclick=()=>{stop();step=0;render();};
+$("speed").onchange=()=>{if(timer){stop();play();}};
+function setMode(m){ stop(); mode=m; step=0;
+  $("mProblem").setAttribute("aria-pressed",m==="problem"); $("mSolution").setAttribute("aria-pressed",m==="solution");
+  rebuild(); render(); }
+$("mProblem").onclick=()=>{$("warn").classList.remove("show");setMode("problem");};
+$("mSolution").onclick=()=>{ if(unlocked) setMode("solution"); else $("warn").classList.add("show"); };
+$("unlock").onclick=()=>{unlocked=true;$("warn").classList.remove("show");setMode("solution");};
+const tabs=$("tabs");
+function selectTest(t,btn){ stop(); T=t; step=0;
+  tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  if(btn) btn.setAttribute("aria-pressed","true");
+  rebuild(); render(); }
+SAMPLES.forEach((s,k)=>{ const b=document.createElement("button"); b.className="chip"; b.style.direction="ltr";
+  b.textContent=`#${k+1}  (${s.s})`; b.setAttribute("aria-pressed",k===0); b.onclick=()=>selectTest(s,b); tabs.appendChild(b); });
+$("customBtn").onclick=()=>{ const err=$("customErr"); err.textContent="";
+  const tok=$("customIn").value.trim().split(/\s+/).filter(Boolean);
+  if(!tok.length){err.textContent="یه string وارد کن.";return;}
+  try{ selectTest(parseTest(tok),null); }catch(e){ err.textContent=e.message; } };
+LAB_INPUTS.forEach(id=>$(id).addEventListener("input",lab));
+rebuild(); render(); lab();
+if(typeof window!=="undefined") window.__T={SAMPLES,solve,frames,xorStr,dec};
+})();
+</script>
+</body>
+</html>

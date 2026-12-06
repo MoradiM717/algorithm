@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codeforces 1941B · Rudolf and 121</title>
+<style>
+:root{
+  --paper:#EEF3F1; --grid:#D7E2DE; --panel:#F9FCFB; --line:#C6D4CF;
+  --ink:#16302A; --muted:#566C65;
+  --pine:#1E7A52; --pine-soft:rgba(30,122,82,.20); --pine-done:rgba(30,122,82,.45);
+  --magenta:#C2185B; --magenta-soft:rgba(194,24,91,.35);
+  --cyan:#0E7C99; --yellow:#C99400;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+    --ink:#E2EEEA; --muted:#94A9A1;
+    --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+    --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+    --cyan:#4FC3DE; --yellow:#F0C24A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+  --ink:#E2EEEA; --muted:#94A9A1;
+  --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+  --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+  --cyan:#4FC3DE; --yellow:#F0C24A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.85}
+main{max-width:940px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+h1 .en{display:block;direction:ltr;text-align:right;font-weight:500;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:6px}
+h2{font-size:22px;font-weight:700;margin:48px 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+code,.num{font-family:"Vazirmatn",ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.92em}
+
+.statement{border-inline-start:4px solid var(--pine);padding:4px 16px;margin:18px 0 6px}
+.statement p{margin-bottom:6px}
+
+/* stage */
+.stage{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
+.tabs .lbl{color:var(--muted);font-size:14px;margin-inline-end:4px}
+button,select,textarea,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.board{position:relative;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px}
+.board svg{display:block;width:100%;height:auto}
+.badge{position:absolute;top:10px;inset-inline-start:10px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.caption{padding:14px 16px;border-top:1px solid var(--line);min-height:96px}
+.caption .k{font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:var(--paper);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.progress{flex:1;min-width:120px;display:flex;gap:3px;direction:ltr}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--pine)}
+.sum{font-weight:700;white-space:nowrap}
+.mode{display:flex;gap:6px;margin-inline-start:auto}
+.warn{display:none;padding:10px 16px;border-top:1px solid var(--line);background:var(--magenta-soft)}
+.warn.show{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:0 16px 12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+
+/* svg classes */
+.br{fill:var(--pine-soft);stroke:var(--pine);stroke-width:1.6}
+.ghost{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.cap{fill:var(--magenta-soft);stroke:var(--magenta);stroke-width:1.8}
+.union{fill:var(--pine);opacity:.85;stroke:var(--pine);stroke-width:.6}
+.done{fill:var(--pine-done);stroke:none}
+.cur{fill:var(--pine);opacity:.9}
+.nextT{fill:none;stroke:var(--cyan);stroke-width:2}
+.cut{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:6 4}
+.trunk{stroke:var(--ink);stroke-width:2}
+.tick{fill:var(--muted);font-size:12px;font-family:Vazirmatn,sans-serif}
+.tickline{stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 4;opacity:.6}
+.lab-t{fill:var(--ink);font-size:13px;font-family:Vazirmatn,sans-serif;font-weight:700}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .55s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .6s ease-out}
+.pulse{animation:pulse 1.4s ease-in-out 2}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.grow,.fade,.pulse{animation:none}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.lab .board{border-inline-end:1px solid var(--line)}
+.lab .side{padding:16px}
+.slider{margin-bottom:12px}
+.slider label{display:flex;justify-content:space-between;font-size:14px}
+.slider input{width:100%;accent-color:var(--pine)}
+table.read{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.read td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.read td:last-child{text-align:left;font-weight:700}
+@media (max-width:720px){.lab{grid-template-columns:1fr}.lab .board{border-inline-end:none;border-bottom:1px solid var(--line)}}
+
+/* custom */
+.custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:10px}
+.custom textarea{direction:ltr;width:min(100%,320px);height:72px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;resize:vertical}
+.err{color:var(--magenta);font-size:14px}
+
+/* hints */
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:1.4em;color:var(--pine)}
+details[open] summary::before{content:"−"}
+details>div{padding-bottom:12px}
+.formula{direction:ltr;text-align:center;font-size:18px;margin:8px 0;font-weight:700}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+
+h2{margin-top:36px}
+.statement a, footer a{color:var(--cyan)}
+.cell{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.cell.focus{stroke:var(--cyan);stroke-width:2.4}
+.value,.debit,.index{font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.value{fill:var(--ink);font-size:24px;font-weight:700}
+.debit{fill:var(--cyan);font-weight:700;font-size:15px}
+.index{fill:var(--muted);font-size:15px}
+.map{fill:var(--line)}
+.map.current{fill:var(--cyan)}
+.legend{padding-top:9px}
+.read th{text-align:right;font-weight:400;padding:4px 0;border-bottom:1px solid var(--line)}
+.lab .board{display:grid;align-items:center}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:500px){
+  main{padding-inline:12px}
+  .caption{min-height:112px}
+  .controls .mode{margin-inline-start:0}
+  .board .index{font-size:19px}
+  .board .debit{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>سه خونه، یه حرکت
+    <span class="en">Codeforces 1941B · Rudolf and 121</span></h1>
+
+  <div class="statement">
+    <p>رودولف یه array به اسم <code>a</code> با <code>n</code> خونه داره. هر بار که <code>i</code> رو از بین خونه‌های میانی انتخاب کنه، از <code>aᵢ₋₁</code>، <code>aᵢ</code> و <code>aᵢ₊₁</code> به ترتیب ۱، ۲ و ۱ کم می‌شه.</p>
+    <p>می‌تونه هر مرکز رو چند بار انتخاب کنه. اگه بشه همهٔ خونه‌ها رو به صفر رسوند، output می‌شه <code>YES</code>، وگرنه <code>NO</code>.</p>
+  </div>
+
+  <section class="stage" aria-label="انیمیشن">
+    <div class="tabs" id="tabs"><span class="lbl">نمونه‌ها</span></div>
+    <div class="board">
+      <svg id="board" viewBox="0 0 640 238" direction="ltr" role="img" aria-label="array شماره‌دار و اثر حرکت روی سه خانه"></svg>
+      <span class="badge" id="badge" hidden>محورها جدا scale شدن تا شکل دیده بشه</span>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--pine)">هدف یا خونهٔ صفرشده</span>
+      <span style="--c:var(--magenta)">خونهٔ مشکل‌دار</span>
+      <span style="--c:var(--cyan)">خونه‌های درگیر حرکت</span>
+    </div>
+    <div class="caption" id="caption" aria-live="polite"></div>
+    <div class="warn" id="warn">
+      حالت «مسیر حل» الگوریتم رو قدم‌به‌قدم لو می‌ده. اگه می‌خوای خودت به ایده برسی، اول آزمایشگاه و hintها رو امتحان کن.
+      <button class="btn" id="unlock">باشه، نشونم بده</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="reset">⟲ از اول</button>
+      <button class="btn" id="prev">قبلی</button>
+      <button class="btn primary" id="play">پخش</button>
+      <button class="btn" id="next">بعدی</button>
+      <select id="speed" aria-label="سرعت"><option value="0.5">آهسته</option><option value="1" selected>عادی</option><option value="2">سریع</option></select>
+      <div class="progress" id="progress"></div>
+      <span class="sum" id="sum"></span>
+      <div class="mode">
+        <button class="chip" id="mProblem" aria-pressed="true">صورت مسئله</button>
+        <button class="chip" id="mSolution" aria-pressed="false">مسیر حل (spoiler)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="custom">
+    <textarea id="customIn" aria-label="test دلخواه" spellcheck="false">5
+1 3 5 5 2</textarea>
+    <div>
+      <button class="btn" id="customBtn">رسم test دلخواه</button>
+      <p class="err" id="customErr" role="alert"></p>
+      <p style="font-size:14px;color:var(--muted)">یه test بدون خط <code>t</code>. خط اول <code>n</code>، خط دوم <code>a₁ … aₙ</code>. حداکثر ۶۰ خونه برای انیمیشن.</p>
+    </div>
+  </div>
+
+  <h2>آزمایشگاه سه خونه</h2>
+  <p>تعداد حرکت‌ها رو زیاد کن تا خونهٔ چپ صفر بشه. قبل از تغییر دادن مقدار خونهٔ وسط، حدس بزن از کدوم عدد به بعد دیگه منفی نمی‌شه.</p>
+  <section class="lab">
+    <div class="board"><svg id="labSvg" viewBox="0 0 380 270" direction="ltr" role="img" aria-label="سه خانه قبل و بعد از حرکت"></svg></div>
+    <div class="side">
+
+      <div class="slider">
+        <label for="left"><span>خونهٔ چپ</span><b class="num" id="leftV"></b></label>
+        <input type="range" id="left" min="0" max="10" step="1" value="3" dir="ltr">
+      </div>
+
+      <div class="slider">
+        <label for="middle"><span>خونهٔ وسط</span><b class="num" id="middleV"></b></label>
+        <input type="range" id="middle" min="0" max="10" step="1" value="5" dir="ltr">
+      </div>
+
+      <div class="slider">
+        <label for="right"><span>خونهٔ راست</span><b class="num" id="rightV"></b></label>
+        <input type="range" id="right" min="0" max="10" step="1" value="4" dir="ltr">
+      </div>
+
+      <div class="slider">
+        <label for="count"><span>تعداد حرکت</span><b class="num" id="countV"></b></label>
+        <input type="range" id="count" min="0" max="10" step="1" value="2" dir="ltr">
+      </div>
+      <table class="read" id="read"></table>
+    </div>
+  </section>
+
+  <h2>Hintها به ترتیب</h2>
+  <details><summary>Hint ۱ · وقتی یه خونه منفی می‌شه</summary><div><p>هر حرکت فقط مقدار خونه‌ها رو کم می‌کنه. اگه خونه‌ای از صفر رد بشه، چه راهی برای برگردوندنش داری؟</p></div></details>
+  <details><summary>Hint ۲ · از لبهٔ چپ نگاه کن</summary><div><p>فقط مرکز <code>i = 2</code> می‌تونه خونهٔ اول رو تغییر بده. وقتی تعداد حرکت‌های اون مرکز مشخص شد، برای صفر کردن خونهٔ دوم کدوم مرکز هنوز آزاد مونده؟</p></div></details>
+  <details><summary>Hint ۳ · تعداد حرکت اجباری</summary><div><div class="formula">(x, y, z) → (0, y − 2x, z − x)</div><p>اگه سه مقدار فعلی <code>x</code>، <code>y</code> و <code>z</code> باشن، مرکز رو چند بار باید بزنی تا خونهٔ چپ صفر بشه؟ بعد از این مرحله، هیچ مرکز جلوتر دوباره خونهٔ چپ رو تغییر نمی‌ده.</p></div></details>
+  <details><summary>Hint ۴ · جاهایی که WA یا TLE می‌گیری</summary><div><p>برای <code>n = 3</code> فقط یه مرکز داری. یه array تمام‌صفر با صفر حرکت جواب می‌ده. اگه در انتها یکی از دو خونهٔ آخر صفر نشده باشه، جواب <code>NO</code>ـه. <code>t</code> تا <code>10⁴</code>، <code>aⱼ</code> تا <code>10⁹</code> و مجموع <code>n</code>ها حداکثر <code>2·10⁵</code>ـه. تعداد تکرارها رو یکجا حساب کن تا هر test خطی باشه. توی Python می‌تونی با <code>sys.stdin.buffer.read().split()</code> بخونی و outputها رو یکجا چاپ کنی.</p></div></details>
+
+  <footer>برای arrayهای بلند، کادر آبی روی نوار زیر شکل مشخص می‌کنه کدوم بخش array رو می‌بینی. <a href="https://codeforces.com/problemset/problem/1941/B">صورت اصلی و نمونه‌ها در Codeforces</a></footer>
+</main>
+
+<script>
+(function(){
+const SAMPLES = [
+  {arr:[1,3,5,5,2], ans:"YES", move:4},
+  {arr:[2,4,4,5,1], ans:"NO", move:3},
+  {arr:[0,1,3,3,1], ans:"YES", move:3},
+  {arr:[5,6,0,2,3,0], ans:"NO"},
+  {arr:[1,2,7,2], ans:"NO", move:2},
+  {arr:[7,1,0], ans:"NO"},
+  {arr:[1,1,1,1], ans:"NO"}
+];
+const LIMIT = 60;
+const LAB_INPUTS = ["left","middle","right","count"];
+const code = value => `<code>${value}</code>`;
+const triple = values => code("[" + values.join(", ") + "]");
+const label = test => `n=${test.arr.length}`;
+
+function parseTest(raw) {
+  const fields = raw.trim().split(/\s+/);
+  if (fields.some(v => !/^[+-]?\d+$/.test(v))) {
+    throw new Error("هر ورودی باید یه عدد صحیح با رقم‌های انگلیسی باشه.");
+  }
+  const n = Number(fields[0]);
+  if (!Number.isSafeInteger(n) || n < 3 || n > 200000) {
+    throw new Error("n باید بین ۳ و ۲۰۰٬۰۰۰ باشه.");
+  }
+  if (fields.length - 1 !== n) {
+    const reason = fields.length - 1 < n ? "تعداد عددها کمه" : "عدد اضافه وارد کردی";
+    throw new Error(`${reason}. برای n = ${n} باید دقیقاً ${n} مقدار بدی.`);
+  }
+  const arr = fields.slice(1).map(Number);
+  if (arr.some(v => !Number.isSafeInteger(v) || v < 0 || v > 1e9)) {
+    throw new Error("مقدار هر خونه باید بین ۰ و ۱۰⁹ باشه.");
+  }
+  if (n > LIMIT) throw new Error("برای خوانایی انیمیشن، حداکثر ۶۰ خونه رسم می‌شه.");
+  return {arr};
+}
+
+function afterMove(values, count) {
+  return values.map((value, i) => value - count * (i === 1 ? 2 : 1));
+}
+
+function analyze(arr) {
+  const values = [...arr];
+  const steps = [];
+  for (let j = 0; j < values.length - 2; j++) {
+    const before = values.slice(j, j + 3);
+    const count = before[0];
+    const after = afterMove(before, count);
+    steps.push({j, before, after, count});
+    values.splice(j, 3, ...after);
+    if (after.some(v => v < 0)) return {steps, values, answer:"NO", stopped:true};
+  }
+  return {steps, values, answer:values.slice(-2).every(v => v === 0) ? "YES" : "NO"};
+}
+
+function svgText(x, y, text, cls = "lab-t", extra = "") {
+  return `<text x="${x}" y="${y}" class="${cls}" text-anchor="middle" ${extra}>${text}</text>`;
+}
+
+function drawArray(values, opts = {}) {
+  const {focus = -1, locked = 0, reveal = true, delta = 0, target = false, failed = false, tail = false} = opts;
+  const n = values.length;
+  const windowSize = Math.min(n, 6);
+  const start = Math.max(0, Math.min(n - windowSize, focus > -1 ? focus - 1 : (tail ? n : 0)));
+  const pitch = 96;
+  const x0 = (640 - (windowSize - 1) * pitch) / 2;
+  let svg = "";
+  for (let k = 0; k < windowSize; k++) {
+    const j = start + k;
+    const x = x0 + k * pitch;
+    const v = values[j];
+    const inFocus = focus >= 0 && j >= focus && j < focus + 3;
+    const bad = failed && (v < 0 || (tail && j >= n - 2 && v !== 0));
+    const cls = !reveal ? "ghost" : bad ? "cap" : target || j < locked ? "br" : inFocus ? "cell focus" : "cell";
+    svg += svgText(x, 64, `a${String(j+1).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[d])}`, "index");
+    svg += `<rect x="${x-43}" y="78" width="86" height="57" rx="10" class="${cls}"/>`;
+    const shown = target ? "0" : String(v);
+    const font = shown.length > 8 ? 12 : shown.length > 5 ? 16 : 24;
+    if (reveal) svg += svgText(x,114,shown,"value fade",`style="font-size:${font}px"`);
+    if (inFocus && delta) svg += svgText(x,165,`−${delta * (j === focus+1 ? 2 : 1)}`,"debit fade");
+    if (inFocus && j === focus+1 && !delta) svg += svgText(x,165,`i = ${j+1}`,"debit");
+  }
+  if (n > windowSize) {
+    const dx = Math.min(12, 538/n), base = (640-n*dx)/2;
+    for (let j=0; j<n; j++) {
+      const classes = j >= start && j < start+windowSize ? "map current" : "map";
+      svg += `<rect class="${classes}" x="${base+j*dx}" y="194" width="${dx-2}" height="6" rx="2"/>`;
+    }
+    svg += svgText(320,220,`${start+1}–${start+windowSize} / ${n}`,"index");
+  }
+  return svg;
+}
+
+function frames(test, mode) {
+  const original = test.arr;
+  const n = original.length;
+  const result = analyze(original);
+  const output = result.answer;
+  if (test.ans && test.ans !== output) throw new Error("Sample output mismatch");
+  const intro = {
+    svg:drawArray(original,{reveal:false}),
+    caption:`خط اولِ این test مقدار ${code("n = "+n)} رو می‌ده. برای همین array، ${n} خونه از چپ به راست شماره می‌گیرن.`,
+    status:""
+  };
+  const input = {
+    svg:drawArray(original),
+    caption:`خط دوم از چپ به راست توی خونه‌ها می‌شینه. اولین مقدار ${code("a₁ = "+original[0])} و آخرین مقدار ${code("aₙ = "+original[n-1])}ـه. مرکز حرکت می‌تونه یکی از indexهای ${code(n===3 ? "2" : "2 … "+(n-1))} باشه.`,
+    status:""
+  };
+
+  if (mode === "problem") {
+    const sum = original.reduce((a,b) => a+b,0);
+    const center = test.move ?? (n > 3 ? 3 : 2);
+    const j = center - 2;
+    const before = original.slice(j,j+3);
+    const after = afterMove(before,1);
+    const moved = [...original];
+    moved.splice(j,3,...after);
+    const negative = after.some(v => v < 0);
+    const remainder = sum % 4;
+    const sumNote = remainder
+      ? `جمع اولیه ${code(sum)}ـه و هر حرکت ۴ تا از جمع کم می‌کنه. باقی‌ماندهٔ ${code(remainder)} یعنی حتی جمع هم به صفر نمی‌رسه.`
+      : output === "NO"
+        ? `جمع اولیه ${code(sum)} مضرب ۴ـه و هر حرکت ۴ تا کم می‌کنه. با این حال، این نمونه ${code("NO")}ـه. رسیدن جمع به صفر به‌تنهایی کافی نیست.`
+        : `جمع اولیه ${code(sum)} مضرب ۴ـه. هر حرکت ۴ تا کم می‌کنه. نمونهٔ ۲ هم این ویژگی رو داره، ولی جوابش ${code("NO")}ـه.`;
+    const zero = sum === 0;
+    return [
+      intro, input,
+      {svg:drawArray(original,{focus:j,delta:1}),
+       caption:`اگه مرکز رو ${code("i = "+center)} بگیری، حرکت روی خونه‌های ${code(`${j+1}, ${j+2}, ${j+3}`)} اثر می‌ذاره. قبل از «بعدی» حدس بزن ${triple(before)} به چه سه عددی تبدیل می‌شه.`,status:""},
+      {svg:drawArray(moved,{focus:j,failed:negative}),
+       caption:`بعد از یه حرکت در ${code("i = "+center)}، سه مقدار می‌شن ${triple(after)}. ${negative ? "خونهٔ منفی با حرکت‌های بعدی فقط ثابت می‌مونه یا کمتر می‌شه. این انتخاب راه رسیدن به هدف رو می‌بنده." : "بقیهٔ خونه‌ها همین مقدار قبلی رو دارن. برای هر حرکت دوباره می‌تونی مرکز انتخاب کنی."}`,status:""},
+      {svg:drawArray(original,{target:true}),
+       caption:`این تصویر هدفه. هر ${n} خونه باید هم‌زمان صفر باشن. ${zero ? "اینجا array از اول صفره و صفر حرکت کافیه." : "به نظرت برای array اولیه، یه دنبالهٔ حرکت هست که به این تصویر برسه؟"}`,status:"هدف"},
+      {svg:drawArray(output==="YES" ? result.values : original,{target:output==="YES"}),
+       caption:`<b>output این test: ${code(output)}</b> · ${zero ? "از همون ابتدا به هدف رسیدیم." : sumNote}`,status:output}
+    ];
+  }
+
+  const values = [...original];
+  const solution = [input];
+  let applied = 0;
+  for (const {j,before,after,count} of result.steps) {
+    const failed = after.some(v => v < 0);
+    values.splice(j,3,...after);
+    if (!failed) applied += count;
+    const caption = count === 0
+      ? `خونهٔ ${code(j+1)} صفره. وقتی نوبت به این خونه می‌رسه، مرکز ${code(j+2)} باید صفر بار به کار بره. سه‌تایی ${triple(before)} همون‌طور می‌مونه.`
+      : `برای اینکه خونهٔ ${code(j+1)} از ${code(count)} به صفر برسه، مرکز ${code(j+2)} باید ${code(count)} بار به کار بره. ${triple(before)} می‌شه ${triple(after)}.`;
+    solution.push({
+      svg:drawArray(values,{focus:j,locked:failed?j:j+1,delta:count,failed}),
+      caption:caption + (failed ? " این تعداد حرکت اجباریه و یه خونه رو منفی می‌کنه. دیگه نمی‌شه به صفر رسید." : ""),
+      status:failed ? "توقف · NO" : applied + " حرکت"
+    });
+  }
+  if (!result.stopped) {
+    const tail = result.values.slice(-2);
+    solution.push({
+      svg:drawArray(values,{tail:true,locked:n-2,failed:output==="NO",target:output==="YES"}),
+      caption:`از ${n-2} خونهٔ اول گذشتیم. دو خونهٔ آخر ${triple(tail)} هستن و دیگه مرکزی برای تغییرشون باقی نمونده. ${output==="YES" ? "هر دو صفرن." : "حداقل یکی هنوز صفر نشده."} خروجی ${code(output)}ـه.`,
+      status:output
+    });
+  }
+  return solution;
+}
+
+function lab() {
+  const [left,middle,right,count] = LAB_INPUTS.map(id => {
+    const value = Number($(id).value);
+    $(id+"V").textContent = value;
+    return value;
+  });
+  const before = [left,middle,right];
+  const after = afterMove(before,count);
+  const miniRow = (values,y,afterRow) => values.map((v,k) => {
+    const x = 62 + 128*k;
+    const cls = afterRow && v < 0 ? "cap" : afterRow && v === 0 ? "br" : k === 1 ? "cell focus" : "cell";
+    return `<rect class="${cls}" x="${x-44}" y="${y}" width="88" height="49" rx="8"/>`
+      + svgText(x,y+33,v,"value");
+  }).join("");
+  $("labSvg").innerHTML = svgText(190,40,"قبل از حرکت","index")
+    + miniRow(before,54,false)
+    + before.map((v,k) => svgText(62+128*k,145,`↓ ${v===after[k] ? "0" : "−"+(v-after[k])}`,"debit")).join("")
+    + miniRow(after,168,true)
+    + svgText(190,251,"بعد از حرکت","index");
+  const rows = [
+    ["قبل", `[${before.join(", ")}]`],
+    ["بعد", `[${after.join(", ")}]`],
+    ["خونهٔ چپ", left === count ? "صفر شد" : left > count ? "هنوز مثبت" : "منفی شد"],
+    ["تعداد خونه‌های منفی", after.filter(v => v < 0).length]
+  ];
+  $("read").innerHTML = rows.map(([label,value]) =>
+    `<tr><th scope="row">${label}</th><td><bdi>${value}</bdi></td></tr>`).join("");
+}
+/* ====== GENERIC ENGINE (keep) ====== */
+const $=id=>document.getElementById(id);
+let T=SAMPLES[0], mode="problem", step=0, timer=null, unlocked=false, F=[];
+function fmt(x){ if(typeof x!=="number") return String(x); if(Math.abs(x-Math.round(x))<1e-12) return String(Math.round(x)); return String(parseFloat(x.toFixed(7))); }
+function rebuild(){ F=frames(T,mode); step=Math.min(step,F.length-1); }
+function render(){
+  const f=F[step];
+  $("board").innerHTML=f.svg; $("caption").innerHTML=f.caption; $("sum").textContent=f.status||"";
+  $("badge").hidden=!f.distorted;
+  $("progress").innerHTML=F.map((_,k)=>`<i class="${k<=step?"on":""}"></i>`).join("");
+  $("prev").disabled=step===0; $("next").disabled=step>=F.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="پخش";}
+function play(){
+  if(timer){stop();return;}
+  if(step>=F.length-1) step=0;
+  $("play").textContent="توقف"; render();
+  timer=setInterval(()=>{ if(step>=F.length-1){stop();return;} step++; render(); },1700/parseFloat($("speed").value));
+}
+$("play").onclick=play;
+$("next").onclick=()=>{stop(); if(step<F.length-1){step++;render();}};
+$("prev").onclick=()=>{stop(); if(step>0){step--;render();}};
+$("reset").onclick=()=>{stop();step=0;render();};
+$("speed").onchange=()=>{if(timer){stop();play();}};
+function setMode(m){ stop(); mode=m; step=0;
+  $("mProblem").setAttribute("aria-pressed",m==="problem"); $("mSolution").setAttribute("aria-pressed",m==="solution");
+  rebuild(); render(); }
+$("mProblem").onclick=()=>{$("warn").classList.remove("show");setMode("problem");};
+$("mSolution").onclick=()=>{ if(unlocked) setMode("solution"); else $("warn").classList.add("show"); };
+$("unlock").onclick=()=>{unlocked=true;$("warn").classList.remove("show");setMode("solution");};
+const tabs=$("tabs");
+function selectTest(t,btn){ stop(); T=t; step=0;
+  tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  if(btn) btn.setAttribute("aria-pressed","true");
+  rebuild(); render(); }
+SAMPLES.forEach((s,k)=>{ const b=document.createElement("button"); b.className="chip"; b.style.direction="ltr";
+  b.textContent=`#${k+1}  (${label(s)})`; b.setAttribute("aria-pressed",k===0); b.onclick=()=>selectTest(s,b); tabs.appendChild(b); });
+$("customBtn").onclick=()=>{ const err=$("customErr"); err.textContent="";
+  const raw=$("customIn").value;
+  if(!raw.trim()){err.textContent="اول input رو وارد کن.";return;}
+  try{ selectTest(parseTest(raw),null); }catch(e){ err.textContent=e.message; } };
+LAB_INPUTS.forEach(id=>$(id).addEventListener("input",lab));
+rebuild(); render(); lab();
+})();
+</script>
+</body>
+</html>

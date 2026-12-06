@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Berland Regional — Codeforces 1519C explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Vazirmatn:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e7f0ed; --surface:#f9fcfb; --surface2:#dbe7e3; --ink:#102420; --muted:#4c635d;
+  --river:#0c6c68; --river-soft:#cbe4df; --timber:#b0720c; --timber-soft:#f5e3c0;
+  --fire:#d23a2e; --fire-soft:#f8d8d3; --ok:#1f7a48; --ok-soft:#d3eedd;
+  --line:#bfd2cb; --edge:#7a918a; --code:#dde9e5;
+  --g0:#d9731a; --g1:#2a76d2; --g2:#8a4ccf; --g3:#2a9656; --g4:#cf3f78; --g5:#a68300; --g6:#139c9c; --g7:#7a5a3a;
+  --card-shadow:0 1px 2px rgba(16,36,32,.05),0 6px 20px rgba(16,36,32,.06); --radius:16px;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans","Vazirmatn",Tahoma,"Segoe UI",sans-serif;font-size:17px;line-height:1.95}
+html[lang="en"] body{font-size:16.5px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+html[lang="en"] .fa, html[lang="fa"] .en{display:none !important}
+h1,h2,h3{font-weight:900;letter-spacing:-.01em;line-height:1.3;margin:0}
+p{margin:10px 0}
+code,.mono,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--code);padding:12px 16px;border-radius:10px;overflow-x:auto;text-align:left;font-size:15px;line-height:1.6;margin:8px 0}
+
+/* rail */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(249,252,251,.88);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.rail-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 20px;overflow-x:auto}
+.rail .brand{font-weight:900;font-size:20px;color:var(--river);white-space:nowrap;margin-inline-end:8px}
+.rail .tab{white-space:nowrap;border-radius:999px;font-size:14px;font-weight:700;padding:5px 12px;background:var(--ink);color:#fff}
+.rail .tab .d{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--timber);color:#fff;margin-inline-end:5px;font-size:12px}
+.rail .sp{flex:1}
+
+main{max-width:1000px;margin:0 auto;padding:0 20px 90px}
+.panel{padding:34px 0 10px}
+
+/* buttons */
+button{font-family:inherit;font-size:15px;font-weight:800;border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);padding:7px 18px;border-radius:999px;cursor:pointer;transition:background .15s,transform .08s}
+button:hover{background:var(--surface2)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--river);border-color:var(--river);color:var(--surface)}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--timber);outline-offset:2px}
+.langbtn{border:1px solid var(--line);background:var(--surface);padding:3px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.iconbtn{border:none;background:none;font-size:13px;color:var(--muted);cursor:pointer;padding:0 4px;font-weight:700}
+.iconbtn:hover{background:none;color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:34px;padding:18px 0 8px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(36px,5.4vw,58px);line-height:1.04;letter-spacing:-.025em;margin:10px 0 12px;direction:ltr;text-align:start}
+.hero .lead{font-size:18px;line-height:1.7;color:var(--muted);margin:0 0 14px}
+.hero .lead b{color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:800 12.5px "Plus Jakarta Sans","Vazirmatn",sans-serif;background:var(--ink);color:#fff;border-radius:999px;padding:3px 11px;direction:ltr}
+.pill.soft{background:var(--river-soft);color:var(--river)}
+.facts{display:grid;gap:8px;margin:0}
+.facts>div{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;font-size:15px;line-height:1.65}
+.facts>div.warn{border-color:#efc9a0;background:#fff8ec}
+.fk{font-weight:800;color:var(--river);font-size:13px}
+.facts .warn .fk{color:var(--timber)}
+.cflink{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-weight:800;font-size:15px;text-decoration:none;color:#fff;background:var(--river);border-radius:999px;padding:6px 20px 6px 6px}
+html[dir="rtl"] .cflink{padding:6px 6px 6px 20px}
+.cflink:hover{filter:brightness(1.1)}
+.cflogo{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
+.cflogo img{width:30px;height:30px;object-fit:contain}
+
+.demo{background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow);border-radius:20px;overflow:hidden}
+.demo-top{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--line)}
+.demo-top .dot{width:8px;height:8px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 3px var(--fire-soft)}
+.demo-top .iconbtn{margin-inline-start:auto}
+#heroView{min-height:250px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 10%,var(--river-soft),transparent 75%)}
+.demo-cap{border-top:1px solid var(--line);padding:12px 16px;min-height:92px}
+.demo-cap .row{display:grid;grid-template-columns:86px 1fr;gap:8px;align-items:center;min-height:34px}
+.demo-cap .k{font-size:12.5px;color:var(--muted);font-weight:700}
+.kchip{font:800 16px "JetBrains Mono",monospace;background:var(--timber-soft);border:1.5px solid var(--timber);border-radius:8px;padding:0 10px;direction:ltr;display:inline-block}
+.sumline{font:700 14.5px "JetBrains Mono",monospace;direction:ltr;text-align:left;unicode-bidi:isolate}
+.sumline b{color:var(--ok);font-size:17px}
+.sumline .z{color:var(--muted);font-family:"Plus Jakarta Sans","Vazirmatn",sans-serif;font-weight:700}
+
+/* key idea */
+.key{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);box-shadow:var(--card-shadow);border-radius:var(--radius);background:var(--surface);padding:16px 20px;margin:26px 0 8px}
+.key-ic{font-size:22px;width:42px;height:42px;flex:none;border-radius:12px;background:var(--timber-soft);display:grid;place-items:center}
+.key-t{font-weight:900;margin-bottom:2px}
+.key p{margin:2px 0;line-height:1.75}
+.key b{color:var(--ink);background:linear-gradient(transparent 62%,var(--timber-soft) 62%)}
+
+/* section heads */
+.sec{font-size:22px;font-weight:900;margin:34px 0 6px;display:flex;align-items:center;gap:10px}
+.sec::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--timber);flex:none}
+.hintline{font-size:15px;line-height:1.7;max-width:760px;margin:0 0 12px;color:var(--muted)}
+.hintline b{color:var(--ink)}
+
+/* three rules */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px 14px;box-shadow:var(--card-shadow)}
+.rule .rn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--river);color:#fff;font-weight:900;font-size:14px;margin-inline-end:8px}
+.rule h3{font-size:17px;display:flex;align-items:center;margin-bottom:4px}
+.rule p{font-size:15px;line-height:1.75;margin:4px 0 10px;color:var(--muted)}
+.rule .mini{direction:ltr;display:flex;flex-direction:column;gap:4px}
+
+/* university columns */
+.unis{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;direction:ltr;padding:14px 10px}
+.uni{background:#fff;border:1px solid var(--line);border-top:4px solid var(--uc);border-radius:14px;padding:6px 10px 8px;min-width:118px;max-width:100%}
+.uh{font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px;margin-bottom:4px;white-space:nowrap}
+.uh .ud{width:10px;height:10px;border-radius:3px;background:var(--uc);flex:none}
+.uh i{font-style:normal;color:var(--muted);font-weight:600;font-size:12px;margin-left:auto;padding-left:8px}
+.team{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border:1.5px solid var(--uc);background:color-mix(in srgb,var(--uc) 12%,#fff);border-radius:10px;padding:3px 6px;margin:4px 0;transition:opacity .35s,transform .35s}
+.team .tl{font:800 11px "Plus Jakarta Sans","Vazirmatn",sans-serif;color:var(--uc);min-width:22px}
+.team .ts{margin-left:auto;font:700 12px "JetBrains Mono",monospace;color:var(--muted);padding-left:8px}
+.team.queue{border-color:var(--line);background:var(--surface)}
+.team.queue .tl{color:var(--muted)}
+.team.left{border:1.5px dashed var(--edge);background:repeating-linear-gradient(135deg,#fff 0 6px,var(--surface2) 6px 8px)}
+.team.left .tl{color:var(--muted)}
+.team.left .st{color:var(--muted);text-decoration:line-through;background:#fff}
+.team.pending{opacity:.16;transform:scale(.97)}
+.st{font:700 14px "JetBrains Mono",monospace;background:#fff;border:1px solid var(--line);border-radius:7px;padding:0 7px;min-width:28px;text-align:center;line-height:1.6}
+.st.id{background:var(--surface2);color:var(--muted)}
+.uf{font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:700;white-space:nowrap}
+.uf b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.uf.none{color:var(--fire)}
+.dirnote{font-size:12px;font-weight:800;color:var(--muted);text-align:center;direction:ltr;margin-top:-4px}
+
+/* walkthrough */
+.walk{display:grid;direction:ltr;grid-template-columns:minmax(180px,240px) 1fr;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--card-shadow);padding:16px;outline:none}
+@media (max-width:760px){.walk{grid-template-columns:minmax(150px,190px) 1fr;gap:10px;padding:10px}}
+.wk-left{display:flex;flex-direction:column;gap:12px;position:sticky;top:70px}
+.wk-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;direction:ltr}
+.wk-h{font:700 13px "JetBrains Mono",monospace;padding:6px 12px;background:var(--surface2);color:var(--muted)}
+.wk-lines{padding:4px 0;overflow-x:auto}
+.wl{display:flex;align-items:center;gap:10px;padding:1px 10px;font-family:"JetBrains Mono",monospace;font-size:13.5px;transition:background .2s;white-space:nowrap}
+.wl .ln{width:18px;text-align:right;color:#b5c2be;font-size:11px;flex:none}
+.wl code{background:none;padding:0;color:#8b1a1a;font-weight:700}
+.wl .lt{margin-left:auto;font:700 10.5px "Plus Jakarta Sans","Vazirmatn",sans-serif;color:var(--river);background:var(--river-soft);border-radius:999px;padding:0 8px}
+.wl.done{opacity:.45}
+.wl.now{background:var(--timber-soft);box-shadow:inset 3px 0 0 var(--timber)}
+.wl.now code{color:var(--ink)}
+.wl.hidden code{color:#c0c9c6}
+.wk-right{display:flex;flex-direction:column;min-width:0}
+html[dir="rtl"] .wk-right{direction:rtl}
+.wk-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--muted);margin-bottom:8px}
+.wk-test{background:var(--ink);color:#fff;border-radius:999px;padding:2px 12px}
+.wk-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:150px;line-height:1.8}
+.wk-card p{margin:6px 0}
+.wk-big{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.wk-big span{font-size:12px;font-weight:800;color:var(--muted)}
+.wk-big code{font-size:19px;font-weight:800;background:var(--timber-soft);color:var(--ink);padding:2px 12px;border-radius:8px;direction:ltr;max-width:100%;overflow-x:auto;white-space:nowrap}
+.wk-big.out code{background:var(--ok-soft)}
+.wk-note{color:var(--muted);font-size:14.5px}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;direction:ltr}
+.pair{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--surface2);border-radius:8px;padding:2px 9px;white-space:nowrap}
+.pair b{color:var(--river)}
+.kpicks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;direction:ltr}
+.kpicks button{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:3px 10px;background:var(--surface2);border:1.5px solid transparent;line-height:1.3}
+.kpicks button b{font:800 15px "JetBrains Mono",monospace}
+.kpicks button i{font-style:normal;font-size:11px;color:var(--muted);font-weight:700;font-family:"JetBrains Mono",monospace}
+.kpicks button[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.wk-rep{border-collapse:collapse;font-size:14px;width:100%}
+.wk-rep td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+html[dir="rtl"] .wk-rep td{padding:4px 0 4px 10px}
+.wk-rep td.m{direction:ltr;text-align:start;font-family:"JetBrains Mono",monospace;font-size:13px}
+.wk-rep tr.tot td{font-weight:800;border-bottom:none}
+.wk-ok{color:var(--ok);font-weight:800}
+.wk-vis{flex:1;min-height:180px;margin-top:10px;border-radius:14px;background:radial-gradient(circle at 50% 20%,var(--river-soft),transparent 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:auto}
+.wk-empty{color:var(--muted);font-size:14px;padding:20px}
+.wk-loose{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;direction:ltr;padding:14px}
+.vdot{min-width:40px;height:40px;border-radius:50%;border:2px solid var(--edge);background:#fff;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;padding:0 4px}
+.wk-ctrl{display:flex;align-items:center;gap:10px;margin-top:12px}
+.wk-dots{flex:1;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.wk-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.wk-dots i.past{background:var(--edge)}
+.wk-dots i.o{border-radius:2px}
+.wk-dots i.on{background:var(--timber);transform:scale(1.4)}
+@media (max-width:520px){
+  .walk{grid-template-columns:1fr}
+  .wk-left{top:56px;z-index:2;flex-direction:row;background:var(--surface);padding-bottom:6px}
+  .wk-left .wk-box{flex:1;max-height:30vh;overflow:auto}
+}
+
+/* playground */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tabs button{padding:6px 16px;background:var(--surface);border:1px solid var(--line)}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);overflow:hidden}
+.card .pad{padding:14px 16px}
+.io{display:flex;gap:16px;flex-wrap:wrap}
+.io>div{flex:1 1 220px;min-width:0}
+.label{font-size:13px;color:var(--muted);font-weight:800}
+textarea{width:100%;min-height:96px;font-family:"JetBrains Mono",monospace;font-size:14px;direction:ltr;background:var(--code);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.msg{font-weight:700;margin:6px 0;min-height:1.2em;font-size:14.5px}
+.msg.bad{color:var(--fire)}
+.lab{border-top:1px solid var(--line)}
+.kbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);direction:ltr}
+.kbar input[type=range]{flex:1;min-width:120px;accent-color:var(--river)}
+.kbar button{padding:2px 12px;font-size:17px;line-height:1.4}
+.kval{font:800 18px "JetBrains Mono",monospace;background:var(--timber-soft);border:1.5px solid var(--timber);border-radius:8px;padding:0 10px;white-space:nowrap}
+.strength{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:var(--muted)}
+.strength b{font:800 22px "JetBrains Mono",monospace;color:var(--ok)}
+.labunis{background:radial-gradient(circle at 50% 10%,var(--river-soft),transparent 75%);min-height:160px;overflow-x:auto}
+.chartbox{border-top:1px solid var(--line);padding:12px 16px 14px}
+.kchart{display:flex;align-items:flex-end;gap:3px;height:130px;direction:ltr;margin-top:6px}
+.kchart .kb{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;border:none;background:none;padding:0;border-radius:6px;box-shadow:none}
+.kchart .kb:hover{background:var(--surface2)}
+.kchart .kb em{font:700 10.5px "JetBrains Mono",monospace;font-style:normal;color:var(--muted);white-space:nowrap;visibility:hidden}
+.kchart .kb.on em{visibility:visible;color:var(--ink)}
+.kchart .kb i{display:block;width:80%;max-width:34px;background:var(--river-soft);border-radius:5px 5px 0 0;min-height:3px;transition:height .25s}
+.kchart .kb.on i{background:var(--river)}
+.kchart .kb.zero i{background:var(--line)}
+.kchart .kb span{font:700 11px "JetBrains Mono",monospace;color:var(--muted)}
+.kchart .kb.on span{color:var(--ink)}
+.outline{margin-top:10px;font-size:13px;color:var(--muted);font-weight:700}
+.outline code{display:block;margin-top:4px;padding:6px 10px;font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.outline code .cur{background:var(--ok);color:#fff;border-radius:4px;padding:0 3px}
+
+/* faq */
+.faq{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:6px 20px 10px;margin:18px 0}
+.faq details{border-top:1px solid var(--line)}
+.faq details:first-child{border-top:none}
+.faq summary{cursor:pointer;padding:11px 0;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--river-soft);color:var(--river);margin-inline-end:10px;font-weight:900}
+.faq details[open] summary::before{content:"−"}
+.faq details p{margin:0 0 12px;padding-inline-start:30px;line-height:1.75}
+
+.think{display:flex;gap:14px;align-items:flex-start;background:var(--timber-soft);border-radius:var(--radius);padding:16px 20px;margin:26px 0 0}
+.think .key-ic{background:#fff}
+.think p{margin:2px 0;line-height:1.75}
+footer{padding:30px 0 0;text-align:center;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion: reduce){.team,.kchart .kb i{transition:none}}
+
+.uh .un,.uh i,.uf,.team .tl,.dirnote span{unicode-bidi:plaintext}
+/* plain-words story */
+.story{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px;counter-reset:s}
+.story>li{display:grid;grid-template-columns:44px 1fr minmax(0,1.05fr);gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--card-shadow);padding:14px 16px}
+@media (max-width:760px){.story>li{grid-template-columns:36px 1fr}.story .sv{grid-column:1 / -1}}
+.story .sn{width:36px;height:36px;border-radius:50%;background:var(--river);color:#fff;font-weight:900;display:grid;place-items:center;font-size:16px;align-self:start}
+.story>li:last-child .sn{background:var(--timber)}
+.story h3{font-size:17.5px;margin:2px 0 4px;line-height:1.5}
+.story p{margin:4px 0;font-size:15.5px;line-height:1.8;color:var(--muted)}
+.story p b{color:var(--ink)}
+.story .sv{border-radius:12px;background:radial-gradient(circle at 50% 20%,var(--river-soft),transparent 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;overflow-x:auto}
+.story .sv .unis{padding:8px 4px}
+.story .sv .uni{min-width:104px}
+.calc{font:700 16px "JetBrains Mono",monospace;direction:ltr;text-align:center;line-height:2;padding:8px}
+.calc .g{color:var(--g0)} .calc .b{color:var(--g1)}
+.calc b{color:var(--ok);font-size:20px}
+.anslist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr;padding:8px}
+.anslist span{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:3px 10px;background:#fff;border:1.5px solid var(--line);line-height:1.3}
+.anslist span b{font:800 16px "JetBrains Mono",monospace}
+.anslist span i{font-style:normal;font-size:11px;color:var(--muted);font-weight:700;font-family:"JetBrains Mono",monospace}
+.anslist span.on{border-color:var(--ok);background:var(--ok-soft)}
+.team.hl{box-shadow:0 0 0 3px var(--fire-soft);border-color:var(--fire)}
+
+.dirnote{display:flex;gap:6px;justify-content:center;direction:ltr}
+code{white-space:nowrap}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+  <div class="rail-in">
+    <span class="brand">🏆 Berland</span>
+    <span class="tab"><span class="d">1</span><span class="en">Problem</span><span class="fa">صورت سؤال</span></span>
+    <span class="sp"></span>
+    <button class="langbtn" id="langBtn" aria-label="Switch language"><span class="en">فارسی</span><span class="fa">English</span></button>
+  </div>
+</nav>
+<main>
+<section class="panel" id="p1">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="meta"><span class="pill">Codeforces 1519C</span><span class="pill">Rating 1400</span><span class="pill soft">Educational Round 108</span></div>
+      <h1>Berland Regional</h1>
+      <p class="lead en">At every university, students are sorted <b>from strongest to weakest</b> and grouped <b>k at a time</b>. If fewer than k are left at the end of the line, they get no team. The region’s strength is the total skill of everyone who is on a team. Find it for <b>every k from 1 to n</b>.</p>
+      <p class="lead fa">توی هر دانشگاه، دانشجوها <b>از قوی به ضعیف</b> مرتب می‌شن و <b>k نفر k نفر</b> تیم می‌شن. اگه ته صف کمتر از k نفر بمونه، اون‌ها تیمی ندارن. قدرت منطقه یعنی جمع مهارتِ همه‌ی کسایی که توی تیم هستن. این عدد رو باید برای <b>همه‌ی k ها از 1 تا n</b> حساب کنی.</p>
+      <div class="facts">
+        <div><span class="fk"><span class="en">Input</span><span class="fa">ورودی</span></span><span class="en">Several tests. Each test gives <code>n</code>, then the university of every student, then the skill of every student.</span><span class="fa">چند تا تست. هر تست اول <code>n</code> رو می‌ده، بعد دانشگاهِ هر دانشجو، بعد مهارتِ هر دانشجو.</span></div>
+        <div><span class="fk"><span class="en">Output</span><span class="fa">خروجی</span></span><span class="en">For each test, <code>n</code> numbers: the answer for <code>k = 1</code>, then for <code>k = 2</code>, and so on up to <code>k = n</code>.</span><span class="fa">برای هر تست <code>n</code> عدد: جوابِ <code>k = 1</code>، بعد جوابِ <code>k = 2</code>، و همین‌طور تا <code>k = n</code>.</span></div>
+        <div class="warn"><span class="fk"><span class="en">Careful</span><span class="fa">حواست باشه</span></span><span class="en">Answers can get as large as about <code>2·10¹⁴</code>. That doesn’t fit in an <code>int</code>; use <code>long long</code>.</span><span class="fa">جواب‌ها تا حدود <code>2·10¹⁴</code> بزرگ می‌شن و توی <code>int</code> جا نمی‌شن؛ از <code>long long</code> استفاده کن.</span></div>
+      </div>
+      <a class="cflink" href="https://codeforces.com/problemset/problem/1519/C" target="_blank" rel="noopener"><span class="cflogo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAaOklEQVR42u2deXzU9Z3/n9/vnEkmBwm5DwQC4QqCICBBhWqVo/SHlWVtuwsWdV1d6Wqt7XZx221//rBV19Ku0io/j60o3YXNeqIgcpWCBKSCgCEkEBISzDmZZDL3fD/7R5IhQ66Z3JrPi8egzHyPmc/n+X1f38/n81WEEAIpqSGSKptASgIoJQGUkpIASkkApaQkgFISQCkpCaCUBFBKSgIoJQGUkpIASkkApaQkgFISQCkpCaCUBFBKSgIoJQGUkpIASkkApaQkgFISQCkpCaCUBFBKqjvpZRP0rHqXj0a3hlcLbREJg6oQY9IRb9bJxpMA9k5uv+DNcw38zzkbZ+tdNHs1fCECqFcVogwqOfFmVkyI5f9kxxKhl86mMylybZiOOmd186P9Ffzpkh1VUdCroKCghLi/AAQCnwaaEMxJjeJXN6WRmxghG1cC2L0+r3PxN++VcrHR029Wy+XTSI828vqya5g62iwbWSYhnavJo/HI3kuU9SN8AGa9SkWTh0f3VWD3arKhJYCda8uZeo5edmAegHjNrFc5ermZ/yq0yoaWAHbuJredtWLQKQN2Dr2qkF/UEHIyIwEcQbrY6OGCzYNOGVgAz1ndVNq9ssElgMGqdvhw+TTUgeMPRYFmr8YXzT7Z4BLAYHk1wWA4Rg2kC5YASkkApaQkgFISQCkJoJSUBFBKAiglJQGUkgBKSUkApSSAUlISQCkJoJTUQGn4zIrz1CLsn4OrHHzNCBHakCVF0YM+CswZKJbJYEyUvSoBDEOaC1G7G9HwMfiaWwbNEfqgPNH2d8MxhG4nStz1KKNvA12k7F0JYA/y2dAqtkBzMagGUI29P5YCCC+ibj/CWYaasQb0sbKHZQzYleXzICr/2AqfMSyr1y2FqhEcFxCXt4GQI48lgF25TushhL2wb1avy19lRNjPIGyfyB6WAHYR9zV8DIpuQH+asB4aXlZQAHIdgKEHUDgvgaduYAFUVHBXgbt6gIFqB1YXL9H2avdHaigtoKcGhH+AT6K0JCXe+j5A1QNYVyHV1aYdjik1xFmw5h6knhCt5wptUyEEQukEyJCoDfHtfvjZnqoqnBdK8TbYEN7Q5hgrBgOGuDgixl6DMTlppJdhBssciN59rXChCjcG7OUxGo//hYr//woNhz/GW29F+P2hx5SKgqLTYYgfRezcOWTc+z1iZs8awQAKreU1oKfRwiOmt3CI0KK6tmXbenP88k0vcHHjv+O321GMRhRVRdHpwj6Ot95KzVvvUL97D1nf/wey1j3YWvwfYQAKNFqmaQ+or0cJC8B210dvzZTo0c+Hfciy537HhQ1PoZiMqBERvTfMigI6HUpEBJrPx/knnwJVJeuhB0ZYEiLaWcCBfoVzUbTLVntOTrpIUjrbKPB5+C7cVnCU0o3/jmIygqp2+TXC73kVxWSi9Ne/xVZwbIQB2GqdBuclQrdcoaayoj1YXbDWgbvWPyIMKygEZZtexO90BuDr8XoI44Wq4nc6ubjp9whtaNYt/OrHgCLcGFAJzcWJq94dgHzKWVZOw9GjKEZj++igf4tVRiO2jwtwll4kctzYkQGgGMQYsHd5ueifjLezN8K4IJqLivDZGoMA7H8fqOJtstNceHbkABgUA35ZsmDRu3qMuIrncAyyt64eoWkoA2YI2n62hqeuTrrgfnAonQAVZhYswgcrPHMY+vcRfg1NhDBOqK/3l4VA+EdYDNjRBSv9dD23lx+BCOPxCq1bi1DOpXSMAZUQ+BLhwxEOYKKLS1L041eSLjgU6xeuZWifsobUO6Lntzoxky2lnt7Epf13WQ4nDeGtuMGwgOHGgCFufhVYIgzG+5uI/jicNoSgDmEM6G9nAZWBaQKtd0mI6DcCRB8o783WXz4NURmm7VbXQFW3wi/DBHW26AN1/RgDDtMhG1+FGFAbpDJMGKNFuhqpInrbkW1FbXHVKYaXPRvqYYpDOCtusArRfY8BO4LVB9siGJCwVLrgsGPA4VWIFoHBCP3pxwZoRGo/u1sxEgEUgxTdCAYaqC6ur268fK/iUmkBv9oWsH0WHC5YIREs2p1jmCURIzAGFIMYA4ZxTXR700H0T68Pwyx45FnA9uPuBvQ84Z5D9BNYomuYxPCrA47IGHBwLKDo++Y9TFIa4Dr0V15DNx5wUCxgODFgCFlwf0zRDGtgwZVpAgPrKIbuqpB1wJACLtFHKIefxIhOQgIjT3oDoBLmecLNzunVrWnRdj6leyMoRHilIZmEDGgMKPp47fajBQxyk+3/EybEIsx/D4NkQiYh/WXx+ti0Id8JEX05n+ifqEBawL564VBnrPWh+UVfY0DRK867m1YiwhvLP2hlGFmIHuok5Gp0RLiXQqhTNGUNZhglIYNQiA7HCgR9JTEsmJGF6BFjAUWfVq76MkqMXBcsXZFMQobaAva6DhiKlHaufmSCK13wsHEuXw0rKC1gvzdqSwyoMJCLI2pfme7rzYRzaQFD+vHiS3v0oYwBRT9k/leu06ELVeQa0cOcwEEZDTPisuDBHJAqs23pgqUFlEnI8AJQUQevaZUv7zO5FZ2u12MxOmvZrhIX0XaukQKgYkgAlMHoQRRDfEibGnUqinJlOOBASVUUTLrQLgpT4mjQ6frtMu3yODq15VxDoCExD2pUDuiiBtYCCg3FEIcaEdqysynRRiIM6oCGpUIIYkw60mNNIW0fOykHY1xsSAuI93ahck3TMMTEEDt50ggCMGIMuuhc0DwD2Nse1Lh5KMbQruxrRpnJTojApw0cgV6/YGpyFKkxoQEYmZ5G4vwb8LvdPa9430tpbg/JN+ZhGZM1cgBEUdGnr2l5SvpADEgQftDHYkj/25B3MelV/vraZLwDuFStJuA7M1NQQ/XxisKkhx7EEBPT8liufm8mP4ZoC5MeGrqnJQ1ZhK6Lm4sh417QvP17T1j4AYHxmodRIyeEtevds1OZlxWD09v/EDq8GrdOGMXK3MSw9oufMZ3cf/4Rwu/vVwjbjpe7/sfEz5g+ZInWkKaIhsz7MFzzSIsl1FwBeHoVXgs/aC4UnQXj+MfRJ68I+yjRJh3P35HD+ISIfoNQAA6Pn2nJUfzmmxMx6cNv8glr72b2v/0KQ3Q0PocD4fP1YgH21kfM+nz4HA70UVHM+tUGJqy9e2gzfTEMFqzT7GfwXd6K3/ZJy/N9hS+Mp0CqoOhRjEno4uagT/02auS4Pn2f8/VOHn23mA+L6tEE6FUldLfZzt36NIFeVVg6KYGnl40nM87cp+9lO1vEuZdepWr/AVzVNWheb8h3SRRFQTUYMCclknzTAiZ8bw2xUyYPfalJDKMVE4XXinCVI3xNLRCG9Av0KIY4FHMWij66376LTxPsPFtP/qlqTlU10+jy4QvRKOpVhbgIPdemWrgzN5FbsuPDBrg7eWw2HOWX8NhsaN7Q2knV6zHGxRKVlYkhJma4dPnwAnC4yu3TaPb48YaQISutAFpMeow6RTaeBFBqOEuVTSAlAZSSAEpJSQClJIBSUhJAKQmglJQEUEoCKCU1rAH0+Xx4PB7kDRWp3ijsOSEul4udO3eyc+dOzpw5g9Vqxev1YrFYyM7O5vbbb2f58uXEx8fL1pXqWSIMHThwQMydO7fHqQZjx44Vzz77rGhsbBRer1dISXWlkAcjvP/++6xatQq73Q6A2WwmLy+Pa6+9lujoaBoaGjh16hSHDx/G4XAAkJ2dzbp161i3bh1KJ0O+y8vLqaiowO/3Ex8fT2ZmJhaLpcN2VquVhoYGdJ1MHRRCYDQaSUhIwGg0dvi8pqYGu92OqnYdbSiKgqZpHD16lGXLlmI0RVBT34zawxgqBYXyLxqIj41kbMaoq0ITjao6O9ZGJ4qiMCrGTFKCBX0nM+Kamt3YHR50qtLlcFy9TiXWYkbfzYBWvyaorrNjtTnx+zUiI42kJFiIiuzYLnVWB16/1u1IfKX1dxSX1bNg9hjUdhu3/30IiLGYSBkdjdGo638XXFFRwb333huALy8vj40bNzJ79uwO254+fZrf/OY3vPTSSzidTu64444g+Hw+H1u2bOHll1/m5MmT2Gw2AIxGI1lZWaxYsYJHHnmEtLS0wD7V1dUsW7aMqqqqloa+ami62WwmPT2dvLw8HnnkEXJycgKfFRcXc+edd2K327td5kIIQXp6OsuXL8fvF2z+r6P8+fhFDHpdt/Gt0+XlqR8tCQBod3h4a/cZ9h45T0VVIw6XFwWIjDCSlhzD7Qsm8M2vTcJkvNL09TYn//xvO7E2ulAVBb/QggaGKwro9TpGj4rk63kTWHn7VAz6Kx3t9fl5f38RO/afpfwLGw6nF00TGAwqo+OimJ2bzjdvmczEa65M0Pqs6AueefkgbRNRu/qNbo+fmVNSuen6a1r6z6/xzp5C3t1XSMUXLb8PBGajgbSkaG6YmcVtCyaQnGAhwmzocapJSAA+99xzVFZWApCbm8tbb71FQkJCp9tOnTqVF198kYiICObPn09mZmbgs9raWtauXcs777wTeC8+Ph6DwUBNTQ3FxcU888wz5Ofns3XrVubMmQNATk4O8fHxlJSUAJCUlBSA2uPxYLVasVqtnDp1ijfffJPt27ezYMECAGbMmIHRaKSpqQmgUyvaJk3TEEJgNuoYlxnP+weKMBv1GA26Lq2h1q7jzpfXs+H3+zhTUo3QIMKsZ/SoSIRogex0URWfF1fx5+MX+ZcHF5EQFwnAmLQ4oqNMXKy0EWHSExttDpqc7PNp2JpcWG1OzhTX4HZ7uftbswBodnh44nd7OXC0NLB9bLQJs9GA1+ensqaR/9xRz4eHivnavPHcvmACMyanMml8Epqm0ez0olNV9F2MXfT6/FceWyFg0+sf88f3TiKAWIuZjOQYUFqs+LmyOk6XVLPtg1MsXzSJdatv6HH1sx4BdLlcvPXWW4F/r1+/vkv42uvJJ58kMjLyinvw+3nggQcC8M2aNYuf/vSnzJkzB6PRSElJCZs2beLVV1/l/Pnz3HXXXRw+fJjk5OSAmwRITU3l0KFDxMXFIYTA7XZTUVHBCy+8wObNm6mqquK+++7jyJEjxMTE4Pf7A/tOmjSJbdu2BSAUQqAoSsAFFxQUBKyrEAJVabEMD9+dx4xJqUFrbbV8BqUVVkbFmLE3u3li017OXqhFr1NZeMM4/mpJLlmpsQgBJWV1vPHuCY5+domCE+U889JBnnj4VnQ6NQCxpmlkpsXx7E+Wtrjq1lnyXq+f0+eq2PDCfpqa3ez5+DzfWT4Do0HHpjeOsL/gAga9jqSEKL79jWuZMz0DS6QRj0+jvLKBHQeK+OhwCXsOl3DH16cEzqUoCn6/xszJqfzgewuC3H8bNj6/RvHFupaQ6XID7+47i16vsnzRZFYtzSUpPipg+Ysv1vHu3kIOf1rG1+aNC3LZvQawurqaS5cuAWCxWJg3b15Ivr09fACHDh1i+/btARDee++9AFxtlvCVV17BYrHw3HPPceHCBTZv3szjjz8eXDdSVRISEoiOvjL8PiUlhRdffJG6ujry8/MpLCzkww8/5M477+zwnaZNm9ap+1UUhSlTpnTyGaQlRZOaFDzc3+/X0OnUwPv/ves0hedr0OlUbp4zlp+tuwVdO6s5a1o60yYm80/P7OTYqQoO/eUix09Xcv30jA6xXlx0x7kj868bQ2y0maZmNy5PyzD8c6V17PxTEQaDjsT4qKBQoE1J8VHMmpbO+Mx4zCZ9kBtu+32WKBNZaXFd9uW4zJaKRlWtHZfbh05VWTh3LGPa7RNhNpAYH8UNM7PYdbCYaRNT+icGdLvdeL1eAEwmE2Zz7ybWfPTRR4H/f/jhh4Pga6/HHnuM1157DZvNxo4dO1i/fn2HBMbfxfTE+++/n/z8fAAKCgo6AFhTU8PLL78cSEgUReGzzz5j8eLF3HrrrZ0XSlWF/QUXuFjZEHgSl8PlpaHRyf3fnhuwFMc+q0BVFcxGPX/zzZlB8LXJZNRz17Lp/OVMJR6fxscnyoMAVFWFRruL9/efRW1nAf1+jU8/v0x1nR2/XyM9KQajQUfByXKcbh+KqrBqSW4H+Npr1ZJc1E7crKoqVNU2sfPguXZPiBKcPV/LysXTSE++Mn8kMSEKs1GHx6vxf5/fy9iMUSQlRBFjMTMqJoLUpGiysxK4bUF2/yUhFouFyMhIXC4Xdrud+vr6LuHpTpcvXw50+nXXXdfldmlpaWRkZGCz2aiursblchERERHSOTIzMzEYDHi9Xurq6jrNuu+5554O799yyy1dpoGqqrD13ZP42kHv9vpZfOPEoOjG1uRECBgVGxHUaVcrKzWOyAgj3iYXNfXNQe5OVVWqau3863N7Au+3z3qFgIyUWNaubIn/qlv3N+hVpmQndd/RXWTPer1K0YU6Hv/1h0FxbZzFzKoluUHbjkmL47YbJ/DfH5ymrsFPrbU54LYVBVRFJTLCwMwpafzge3kkJ1j6DmBSUhITJkzgyJEjuN1u8vPzWb9+fY8HLioqIjU1NeAq20okQgicTmeX+3k8nkAZR6/Xd1s+6VDOaGoKWEeTqePyF3FxcSxevBilNbZTVZXi4uIuLWpbZ9x0/TUktsY6bZnv1R2qa13cyOvT8HWzuoLL4wt83laSEe1CAbPJwPRJKaiqgsvto/B8DQiIjTazesVMbp4zNpC8tGXSmiZwOL298kyaJkhNiiY3JyUwFVYTUFndiP+q36EoCv+4ej7ZWQkcOl5GTX0zzU4Pbo8Ph8uLy+3D7fFxoOACCMGGH9yGroeFmHoEUKfTsWbNGo4cOQLA008/TV5eHgsXLuxyn/r6eu677z5uvvlmfvGLXwSy0TZt376dm266qdN99+3bR1lZGQATJ07sFKSutGPHDrTWhXymTp3a4fOxY8eydevWoPcaGxsDwHcMAEHzC/566XSum5oW9FFVnb3FJbear7EZozh+uoJ6m4OjJy/x9bzO3dDBY6U4XF4EMC4rvgMMo2IieOqxxZiMerw+jX/97W72FVyg2eEhKcESgA8gZ+xoFKVlv92HiplzVTzZXmWVDRgMOlITozvUKyePT2T93wf3Z32DA5NJ32k9csWtU1hx6xS8Xj9ujx+n24utycWFS1b+483jlFfaOFF4mcs1TWSkxPb9XvCaNWsCyYfNZmPFihX88pe/pKSkBLfbjaZpuN1uSkpKeP7555k/fz4HDhxgw4YNHDx4EIClS5cGXPfmzZv5wx/+0OE8n376Kd///vcDFmnt2rWdFo2vjkN9Ph/5+fls3LgxEDbcdtttIUEbExNDSkpKwILW19d3Xoq4SskJlqAa163zszEZ9QgBL/5nAafPVXWE75NStr53ElWBUTFmFs7tfOUu0Tr906BXeehvbyBltAWn28uzrxykoqoxsN2c3Ayy0uJQgN2HinnjnRN4O5m8XHa5gWdfOchv/3CoW+vcXvFxkURFGFvDCxdOV4uF3fL2CfZ8fL7l+xl0WKKMJMZHkT0mga/nZZMzNhGfXwt54YaQ6oCRkZG89tprrFy5khMnTmCz2fjJT37Chg0bSE9Px2w243K5uHTpUqBYbTAY+Na3vhWoH6amprJx40ZWr16Ny+Xi7rvv5vXXX2fhwoVERkZy/Phx3n77bRoaGgC45557WL58eRB4bdZ19erVAZfu8/k4d+4cx48fD2z785//nOzs7EBc1bZvaWkp3/3udzu9K9NWtH766ae58cYbg7ZRQignTM9J4TvLZ/BK/idcrrHz2FMfcMPMTCaPT8LvF3xW9AVHTpTjcvtQFYV7/+p6MpJjA8dvO4XSFlC1KjUxmge/O4//97u9VNfZ+fWrf+aXj96OXq8SbTHxd6uu5xfP78Hr03jhjwX86ZNS5k7PJD42gmanh89LavjkdAW19c1EW0z86Vgpi+ZeKZHo9SqFJTU8+cK+ToERQlBVa+fxBxfh82vk7zpFfYOTN3efZnpOKpkpsZhMOuwOD8dPV3LwWCmaJpg8PomUxOj+AbDtttru3bt54okn2LJlC3V1dTQ1NVFYWBi0ndFoZMmSJTz66KPceOONQZ/dddddmEwmfvzjH3Pu3Dl27drFrl27Olikhx56iJ/97GeBel1DQwPV1dUAOBwOtm3b1nm5YNw4fvjDH/LAAw8ElZFqa2sDt/TeeOONHkMOIaDW2ozb48OrKlhtzpDa6J6Vs4ixmHj97U+pqW/mnT2FvLPnSvsY9DrSkqJZu3I2S26aGHi/2eHB2ujC4/XR2OymqdmNuZ37WzR3HP/z4WkKTl5if8EFfvvaIe5bdT3RUSYWzh2Hqir8/o8FlFU2cPx0JZ+cqggkLS2FaTNLF07i28umB8pGtVYHdocHr89PaWUD58rqOo8R/YKE+EgMBh0VVY1kj0ngjLeaIycuceh4GaqqoKoKmtbyqFuzSc+saWn88J4FGEJYB6dXE9PLy8s5cuQIx44do6qqCpfLRWxsLDk5OSxatCgo3utMVquVHTt2sHfvXkpLS/H5fCQlJTF37ly+8Y1vBN1Ka0torga1/RUaGRnJ+PHjmTFjBnFxwfWsAwcO8NFHH/VoxVRV5dSpUzz88D8yc9Y8tn9wkmZny9orGSmxLLs5p8d7w4H4sNbOob+Ucbq4ivoGJ4oCifFRTM9JYd6MLOJjg7P64rI6Dh67GIjn5l6bGZTV2h0ePjhQhN3hQVFa4rbZuRlcO+lKra3R7qbg5CVOFF7mi9omfD6NGIuJcVkJ5M3MIntM8M2DP39ykbOltehVtceHWVy4ZOX+u+YE4seKqkZOFF6mqLSW6rpmHC4vJqOO9KQYZk9LZ3ZuBkZDaPeE5coIV9UXXS4XUVFRsjHaVya8LTFwqFCFIwmg1JBKDsmXkgBKSQClpCSAUhJAKSkJoJQEUEpKAiglAZSSkgBKSQClpCSAUhJAKSkJoJQEUEpKAiglAZSSkgBKSQClpCSAUhJAKSkJoJQEUEpKAiglAZSS6lb/C9Bc9tgdKTThAAAAAElFTkSuQmCC" alt="Codeforces"></span><span class="en">Read the full statement on Codeforces ↗</span><span class="fa">صورت کامل سؤال در Codeforces ↗</span></a>
+    </div>
+    <div class="demo" aria-label="Live demo">
+      <div class="demo-top"><span class="dot"></span><span class="en">Live demo: sample test 1</span><span class="fa">نمایش زنده: تست نمونه‌ی ۱</span><button class="iconbtn" id="heroPause"></button></div>
+      <div id="heroView"></div>
+      <div class="demo-cap" aria-live="polite">
+        <div class="row"><span class="k"><span class="en">Team size</span><span class="fa">اندازه‌ی تیم</span></span><span id="heroK"></span></div>
+        <div class="row"><span class="k"><span class="en">Strength</span><span class="fa">قدرت منطقه</span></span><span class="sumline" id="heroSum">…</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sec"><span class="en">The problem in plain words, with one example</span><span class="fa">سؤال به زبان ساده، با یک مثال</span></h3>
+  <p class="hintline en">We take the first sample test and follow it with <b>k = 3</b>, one step at a time. Every step is exactly what the statement asks for, nothing more.</p>
+  <p class="hintline fa">تست نمونه‌ی اول رو برمی‌داریم و با <b>k = 3</b> قدم‌به‌قدم جلو می‌ریم. هر قدم دقیقاً همون چیزیه که صورت سؤال می‌خواد، نه بیشتر.</p>
+  <ol class="story" id="story"></ol>
+
+  <div class="key">
+    <div class="key-ic">🔑</div>
+    <div>
+      <div class="key-t"><span class="en">The whole problem in one picture</span><span class="fa">کل سؤال در یک تصویر</span></div>
+      <p class="en">Each university is handled on its own: its students stand in line <b>strongest first</b> and are cut into teams of <code>k</code> from the front. The ones left without a team are always <b>the weakest few of that university</b>, fewer than <code>k</code> of them.</p>
+      <p class="fa">هر دانشگاه جدا حساب می‌شه: دانشجوهاش <b>اول قوی‌ترها</b> توی صف می‌ایستن و از اول صف <code>k</code> نفر <code>k</code> نفر تیم می‌شن. کسایی که بی‌تیم می‌مونن همیشه <b>ضعیف‌ترین‌های همون دانشگاه</b> هستن و تعدادشون از <code>k</code> کمتره.</p>
+    </div>
+  </div>
+
+  <h3 class="sec"><span class="en">Reading the sample, one line at a time</span><span class="fa">خوندن نمونه، خط‌به‌خط</span></h3>
+  <p class="hintline en">Your program reads the input <b>from top to bottom, one line at a time</b>. Press <b>Next</b> and read along: the highlighted line is the one being read, the card explains it, and the universities fill up as you go. On an output line, tap any <code>k</code> to see its teams.</p>
+  <p class="hintline fa">برنامه‌ی تو ورودی رو <b>از بالا به پایین، خط‌به‌خط</b> می‌خونه. <b>بعدی</b> رو بزن و همراهش بخون: خط پررنگ همونیه که الان خونده می‌شه، کارت توضیحش می‌ده و دانشگاه‌ها کم‌کم پر می‌شن. روی خط خروجی، روی هر <code>k</code> بزن تا تیم‌هاش رو ببینی.</p>
+  <div id="walk" class="walk"></div>
+
+  <h3 class="sec"><span class="en">Playground</span><span class="fa">زمین بازی</span></h3>
+  <p class="hintline en">Slide <b>k</b> and watch the teams re-form. The bars at the bottom show the strength for <b>every</b> k at once; tap one to jump there. Try the <b>Your own</b> tab to test an idea.</p>
+  <p class="hintline fa"><b>k</b> رو جابه‌جا کن و ببین تیم‌ها چطور دوباره ساخته می‌شن. ستون‌های پایین قدرت منطقه رو برای <b>همه‌ی</b> k ها یک‌جا نشون می‌دن؛ روی هر کدوم بزن تا بری همون‌جا. با زبانه‌ی <b>تست خودت</b> هر ایده‌ای داری رو امتحان کن.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="card">
+    <div class="pad">
+      <div class="io">
+        <div>
+          <span class="label"><span class="en">Input of this test</span><span class="fa">ورودی این تست</span></span>
+          <pre id="tIn"></pre>
+          <div id="custom" hidden>
+            <textarea id="cIn" spellcheck="false" aria-label="Your test"></textarea>
+            <div class="btns"><button class="primary" id="cLoad"><span class="en">Load this test</span><span class="fa">بارگذاری این تست</span></button></div>
+            <p class="msg bad" id="cErr" role="alert"></p>
+          </div>
+        </div>
+        <div><span class="label"><span class="en">What to notice</span><span class="fa">به چی دقت کنی</span></span><p id="tDesc" style="margin-top:4px"></p></div>
+      </div>
+    </div>
+    <div class="lab">
+      <div class="kbar">
+        <span class="label"><span class="en">Team size</span><span class="fa">اندازه‌ی تیم</span></span>
+        <button id="kPrev" aria-label="smaller k">−</button>
+        <input type="range" id="kSl" min="1" max="7" value="1" aria-label="k">
+        <button id="kNext" aria-label="bigger k">+</button>
+        <span class="kval">k = <span id="kV">1</span></span>
+        <span class="strength"><span class="en">Strength</span><span class="fa">قدرت</span> <b id="kS">0</b></span>
+      </div>
+      <div class="labunis" id="labUnis"></div>
+      <div class="chartbox">
+        <span class="label"><span class="en">Strength for every k (tap a bar)</span><span class="fa">قدرت منطقه برای همه‌ی k ها (روی یک ستون بزن)</span></span>
+        <div class="kchart" id="kChart"></div>
+        <div class="outline"><span class="en">The output line of this test</span><span class="fa">خط خروجیِ این تست</span><code id="kOut"></code></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sec"><span class="en">Questions people ask about the statement</span><span class="fa">سؤال‌هایی که درباره‌ی صورت سؤال پیش میاد</span></h3>
+  <div class="faq">
+    <details><summary><span class="en">Can one student play in two teams?</span><span class="fa">یک دانشجو می‌تونه توی دو تا تیم باشه؟</span></summary>
+      <p class="en">No. The teams of a university are consecutive, non-overlapping pieces of its sorted line: the first k students, then the next k, and so on.</p>
+      <p class="fa">نه. تیم‌های یک دانشگاه تیکه‌های پشت‌سرهم و بدون هم‌پوشانیِ صفِ مرتب‌شده‌اش هستن: k نفر اول، بعد k نفر بعدی، و همین‌طور تا آخر.</p></details>
+    <details><summary><span class="en">Two students have the same skill. Who goes first?</span><span class="fa">دو دانشجو مهارت یکسان دارن. کدوم اول میاد؟</span></summary>
+      <p class="en">It doesn’t matter. Swapping two equal numbers never changes any total, so every tie-break gives the same answer.</p>
+      <p class="fa">فرقی نمی‌کنه. جابه‌جا کردن دو عدد مساوی هیچ مجموعی رو عوض نمی‌کنه، پس هر ترتیبی برای مساوی‌ها همون جواب رو می‌ده.</p></details>
+    <details><summary><span class="en">Does a bigger k always give a smaller total?</span><span class="fa">k بزرگ‌تر همیشه مجموع کمتری می‌ده؟</span></summary>
+      <p class="en">No. In sample 3 the answers are <code>43 43 43 32 38 43</code>: k = 4 gives 32, but k = 5 gives 38 and k = 6 gives 43 again. Open Test 3 in the playground and see who stays home each time.</p>
+      <p class="fa">نه. توی نمونه‌ی ۳ جواب‌ها <code>43 43 43 32 38 43</code> هستن: k = 4 می‌شه 32، ولی k = 5 می‌شه 38 و k = 6 دوباره 43. تست ۳ رو توی زمین بازی باز کن و ببین هر بار کی خونه می‌مونه.</p></details>
+    <details><summary><span class="en">What about universities with no students?</span><span class="fa">دانشگاه‌هایی که هیچ دانشجویی ندارن چی؟</span></summary>
+      <p class="en">They exist (there are n universities), but they send no teams and add nothing. The same goes for any university with fewer than k students.</p>
+      <p class="fa">وجود دارن (n تا دانشگاه داریم)، ولی هیچ تیمی نمی‌فرستن و چیزی اضافه نمی‌کنن. همین برای هر دانشگاهی که کمتر از k دانشجو داره هم صدق می‌کنه.</p></details>
+    <details><summary><span class="en">Do I print all n numbers even if most are 0?</span><span class="fa">حتی اگه بیشترشون 0 باشن، باید هر n عدد رو چاپ کنم؟</span></summary>
+      <p class="en">Yes. Each test prints exactly n numbers, one for every k from 1 to n, as in <code>29 28 26 19 0 0 0</code>.</p>
+      <p class="fa">آره. هر تست دقیقاً n عدد چاپ می‌کنه، یکی برای هر k از 1 تا n، مثل <code>29 28 26 19 0 0 0</code>.</p></details>
+  </div>
+
+  <footer><span class="en">The solution is left out on purpose. Give it a real try first.</span><span class="fa">راه‌حل عمداً این‌جا نیست. اول خودت جدی امتحانش کن.</span></footer>
+</section>
+</main>
+<script>
+"use strict";
+function L(en, fa){ return document.documentElement.lang === 'fa' ? fa : en; }
+(function(){ var l = 'fa'; try { l = localStorage.getItem('berlandLang') || 'fa'; } catch(e){}
+  document.documentElement.lang = l; document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr'; })();
+
+(function(){
+var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, REDUCE ? Math.min(ms,150) : ms); }); }
+var FA = '۰۱۲۳۴۵۶۷۸۹';
+function faN(x){ return String(x).replace(/[0-9]/g, function(d){ return FA[d]; }); }
+function N(x){ return L(String(x), faN(x)); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- model ---------- */
+var SAMPLE = [
+  {n:7, u:[1,2,1,2,1,2,1], s:[6,8,3,1,5,1,5]},
+  {n:10, u:[1,1,1,2,2,2,2,3,3,3], s:[3435,3014,2241,2233,2893,2102,2286,2175,1961,2567]},
+  {n:6, u:[3,3,3,3,3,3], s:[5,9,6,7,9,7]},
+  {n:1, u:[1], s:[3083]}
+];
+function unis(tc){
+  var m = new Map();
+  for (var i=0; i<tc.n; i++){ var id = tc.u[i]; if (!m.has(id)) m.set(id, []); m.get(id).push({i:i+1, s:tc.s[i]}); }
+  return Array.from(m.keys()).sort(function(a,b){ return a-b; }).map(function(id){
+    var raw = m.get(id), st = raw.slice().sort(function(a,b){ return b.s-a.s || a.i-b.i; });
+    return {id:id, raw:raw, st:st};
+  });
+}
+function split(u, k){
+  var t = Math.floor(u.st.length / k), teams = [], sub = 0;
+  for (var j=0; j<t; j++){ var tm = u.st.slice(j*k, (j+1)*k), sm = tm.reduce(function(a,x){ return a+x.s; }, 0); teams.push({m:tm, sum:sm}); sub += sm; }
+  return {teams:teams, left:u.st.slice(t*k), sub:sub};
+}
+function strength(tc, k){ return unis(tc).reduce(function(a,u){ return a + split(u,k).sub; }, 0); }
+function answers(tc){ var r = []; for (var k=1; k<=tc.n; k++) r.push(strength(tc,k)); return r; }
+function col(id){ return 'var(--g'+((id-1)%8)+')'; }
+
+/* mode: 'ids' (input order, ids) | 'line' (sorted, no teams) | 'teams' */
+function uniHTML(tc, k, mode, pending, hlLeft){
+  var U = unis(tc), h = '<div class="unis">';
+  U.forEach(function(u){
+    var c = u.st.length;
+    h += '<div class="uni" style="--uc:'+col(u.id)+'"><div class="uh"><span class="ud"></span><span class="un">'+L('Uni ','دانشگاه ')+u.id+'</span><i>'+N(c)+' '+L(c===1?'student':'students','نفر')+'</i></div>';
+    if (mode==='ids'){
+      h += '<div class="team queue">'+u.raw.map(function(x){ return '<span class="st id">#'+x.i+'</span>'; }).join('')+'</div>';
+    } else if (mode==='raw'){
+      h += '<div class="team queue">'+u.raw.map(function(x){ return '<span class="st" title="#'+x.i+'">'+x.s+'</span>'; }).join('')+'</div>';
+    } else if (mode==='line'){
+      h += '<div class="team queue">'+u.st.map(function(x){ return '<span class="st" title="#'+x.i+'">'+x.s+'</span>'; }).join('')+'</div>';
+    } else {
+      var r = split(u, k), P = pending ? ' pending' : '';
+      r.teams.forEach(function(t,j){
+        h += '<div class="team'+P+'" data-sum="'+t.sum+'"><span class="tl">T'+(j+1)+'</span>'+t.m.map(function(x){ return '<span class="st">'+x.s+'</span>'; }).join('')+'<b class="ts">'+t.sum+'</b></div>';
+      });
+      if (r.left.length) h += '<div class="team left'+P+(hlLeft?' hl':'')+'"><span class="tl">'+L('home','خونه')+'</span>'+r.left.map(function(x){ return '<span class="st">'+x.s+'</span>'; }).join('')+'</div>';
+      h += r.teams.length ? '<div class="uf">'+L(r.teams.length+(r.teams.length===1?' team':' teams')+', total ', faN(r.teams.length)+' تیم، مجموع ')+'<b>'+r.sub+'</b></div>'
+                          : '<div class="uf none">'+L('no team','بدون تیم')+'</div>';
+    }
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+
+/* ---------- hero demo ---------- */
+var heroPaused = false, heroBtn = $('heroPause'), H = {k:1, shown:0, done:false};
+function setPb(){ heroBtn.textContent = heroPaused ? L('▶ Play','▶ ادامه') : L('❚❚ Pause','❚❚ توقف'); }
+setPb();
+heroBtn.addEventListener('click', function(){ heroPaused = !heroPaused; setPb(); });
+function heroSum(){
+  var els = $('heroView').querySelectorAll('.team'), parts = [];
+  for (var e=0; e<H.shown && e<els.length; e++) if (!els[e].classList.contains('left')) parts.push(els[e].getAttribute('data-sum'));
+  var total = parts.reduce(function(a,x){ return a + +x; }, 0);
+  if (!H.done) return parts.length ? parts.join(' + ') : '…';
+  return parts.length ? parts.join(' + ')+' = <b>'+total+'</b>'
+    : '<b>0</b> <span class="z">'+L('(no university has '+H.k+' students)','(هیچ دانشگاهی '+faN(H.k)+' نفر نداره)')+'</span>';
+}
+function heroDraw(){
+  $('heroView').innerHTML = uniHTML(SAMPLE[0], H.k, 'teams', true);
+  var els = $('heroView').querySelectorAll('.team');
+  for (var e=0; e<H.shown && e<els.length; e++) els[e].classList.remove('pending');
+  $('heroK').innerHTML = '<span class="kchip">k = '+H.k+'</span>';
+  $('heroSum').innerHTML = heroSum();
+}
+(async function heroLoop(){
+  var n = SAMPLE[0].n;
+  while (true){
+    while (heroPaused || document.hidden) await sleep(300);
+    H.shown = 0; H.done = false; heroDraw();
+    await sleep(500);
+    var count = $('heroView').querySelectorAll('.team').length;
+    for (var e=0; e<count; e++){
+      while (heroPaused) await sleep(300);
+      H.shown = e+1;
+      var el = $('heroView').querySelectorAll('.team')[e]; if (el) el.classList.remove('pending');
+      $('heroSum').innerHTML = heroSum();
+      await sleep(560);
+    }
+    H.done = true; $('heroSum').innerHTML = heroSum();
+    await sleep(2600);
+    H.k = H.k % n + 1;
+  }
+})();
+
+/* ---------- plain-words story ---------- */
+function renderStory(){
+  var tc = SAMPLE[0], ans = answers(tc);
+  var steps = [
+    { t:L('Split the students by university','دانشجوها رو بر اساس دانشگاهشون جدا کن'),
+      p:L('Students #1, #3, #5, #7 study at university 1; #2, #4, #6 at university 2. Universities never share a team.',
+          'دانشجوهای #1، #3، #5 و #7 مال دانشگاه ۱ هستن و #2، #4 و #6 مال دانشگاه ۲. دانشگاه‌ها هیچ‌وقت با هم تیم نمی‌دن.'),
+      v:uniHTML(tc,0,'raw') },
+    { t:L('Line each university up, strongest first','توی هر دانشگاه، از قوی‌ترین تا ضعیف‌ترین صف بکش'),
+      p:L('The order in the input doesn’t matter. What matters is this line: the best student stands at the front.',
+          'ترتیبِ توی ورودی مهم نیست. چیزی که مهمه همین صفه: بهترین دانشجو جلوی صف می‌ایسته.'),
+      v:uniHTML(tc,0,'line')+'<div class="dirnote"><span>'+L('strongest','قوی‌ترین')+'</span><span>→</span><span>'+L('weakest','ضعیف‌ترین')+'</span></div>' },
+    { t:L('Cut each line into teams of <code>k = 3</code>, from the front','از جلوی صف، سه‌تا سه‌تا تیم بساز (<code>k = 3</code>)'),
+      p:L('University 1 makes one team <code>[6, 5, 5]</code>. Only <b>3</b> is left, and one person is not a team of three, so <b>3 stays home</b>. University 2 makes exactly one team <code>[8, 1, 1]</code>.',
+          'دانشگاه ۱ یک تیم <code>[6, 5, 5]</code> می‌سازه. بعدش فقط <b>3</b> می‌مونه و یک نفر نمی‌تونه تیم سه‌نفره بشه، پس <b>3 خونه می‌مونه</b>. دانشگاه ۲ دقیقاً یک تیم <code>[8, 1, 1]</code> می‌سازه.'),
+      v:uniHTML(tc,3,'teams',false,true) },
+    { t:L('Add up the skill of everyone on a team','مهارتِ همه‌ی کسایی که توی تیم هستن رو جمع بزن'),
+      p:L('That total is the region’s strength for k = 3. The student left at home adds nothing.',
+          'این مجموع، قدرت منطقه برای k = 3 است. دانشجویی که خونه مونده چیزی اضافه نمی‌کنه.'),
+      v:'<div class="calc"><span class="g">(6 + 5 + 5)</span> + <span class="b">(8 + 1 + 1)</span><br>= <span class="g">16</span> + <span class="b">10</span> = <b>'+ans[2]+'</b></div>' },
+    { t:L('Repeat for every k from 1 to n, and print all the answers','همین کار رو برای هر k از 1 تا n تکرار کن و همه‌ی جواب‌ها رو چاپ کن'),
+      p:L('Here n = 7, so there are 7 answers. From k = 5 on, no university has enough students for even one team, so the answer is 0.',
+          'این‌جا n = 7 است، پس ۷ تا جواب داریم. از k = 5 به بعد هیچ دانشگاهی برای حتی یک تیم هم نفر کافی نداره، پس جواب 0 می‌شه.'),
+      v:'<div class="anslist">'+ans.map(function(a,i){ return '<span'+(i===2?' class="on"':'')+'><b>'+a+'</b><i>k='+(i+1)+'</i></span>'; }).join('')+'</div>' }
+  ];
+  $('story').innerHTML = steps.map(function(s,i){
+    return '<li><span class="sn">'+N(i+1)+'</span><div><h3>'+s.t+'</h3><p>'+s.p+'</p></div><div class="sv">'+s.v+'</div></li>';
+  }).join('');
+}
+renderStory();
+
+/* ---------- sample walkthrough ---------- */
+var walkRender = (function(){
+  var host = $('walk');
+  var inLines = [String(SAMPLE.length)], outLines = [], steps = [{kind:'t', inLine:0}], pick = SAMPLE.map(function(tc){ return Math.min(2, tc.n); });
+  SAMPLE.forEach(function(tc, j){
+    var base = inLines.length;
+    inLines.push(String(tc.n)); inLines.push(tc.u.join(' ')); inLines.push(tc.s.join(' '));
+    outLines.push(answers(tc).join(' '));
+    ['n','u','s'].forEach(function(k,q){ steps.push({kind:k, test:j, inLine:base+q}); });
+    steps.push({kind:'o', test:j, outLine:j});
+  });
+  var cur = 0;
+  host.innerHTML =
+    '<div class="wk-left">'+
+      '<div class="wk-box"><div class="wk-h">input</div><div class="wk-lines" id="wkIn"></div></div>'+
+      '<div class="wk-box"><div class="wk-h">output</div><div class="wk-lines" id="wkOut"></div></div>'+
+    '</div>'+
+    '<div class="wk-right">'+
+      '<div class="wk-top"><span class="wk-test" id="wkTest"></span><span id="wkCount"></span></div>'+
+      '<div class="wk-card" id="wkCard" aria-live="polite"></div>'+
+      '<div class="wk-vis" id="wkVis"></div>'+
+      '<div class="wk-ctrl"><button id="wkPrev"></button><div class="wk-dots" id="wkDots"></div><button class="primary" id="wkNext"></button></div>'+
+    '</div>';
+  function isRead(i){ for (var s=0; s<cur; s++) if (steps[s].inLine===i) return true; return false; }
+  function outDone(i){ for (var s=0; s<cur; s++) if (steps[s].outLine===i) return true; return false; }
+  function short(l){ return l.length > 26 ? l.slice(0,24)+'…' : l; }
+  function renderLines(){
+    var st = steps[cur];
+    $('wkIn').innerHTML = inLines.map(function(l,i){
+      var cls = 'wl'; if (st.inLine===i) cls += ' now'; else if (isRead(i)) cls += ' done';
+      var tag = (i>0 && (i-1)%3===0) ? '<span class="lt">'+L('test ','تست ')+N(Math.floor((i-1)/3)+1)+'</span>' : '';
+      return '<div class="'+cls+'"><span class="ln">'+(i+1)+'</span><code>'+short(l)+'</code>'+tag+'</div>';
+    }).join('');
+    $('wkOut').innerHTML = outLines.map(function(l,i){
+      var cls = 'wl'; if (st.outLine===i) cls += ' now'; else if (outDone(i)) cls += ' done'; else cls += ' hidden';
+      return '<div class="'+cls+'"><span class="ln">'+(i+1)+'</span><code>'+(cls.indexOf('hidden')>=0 ? '…' : short(l))+'</code></div>';
+    }).join('');
+  }
+  function big(txt, out){ return '<div class="wk-big'+(out?' out':'')+'"><span>'+(out?L('output line','خط خروجی'):L('line being read','خط در حال خوندن'))+'</span><code>'+txt+'</code></div>'; }
+  function render(){
+    var st = steps[cur], tc = st.test!==undefined ? SAMPLE[st.test] : null, card = '', vis = '';
+    renderLines();
+    $('wkTest').textContent = tc ? L('Test '+(st.test+1)+' of '+SAMPLE.length, 'تست '+faN(st.test+1)+' از '+faN(SAMPLE.length)) : L('Before the tests','قبل از تست‌ها');
+    $('wkCount').textContent = L('Step '+(cur+1)+' / '+steps.length, 'قدم '+faN(cur+1)+' از '+faN(steps.length));
+    $('wkPrev').textContent = L('◀ Back','قبلی ▶'); $('wkNext').textContent = cur===steps.length-1 ? L('Start over ↺','از اول ↺') : L('Next ▶','◀ بعدی');
+    $('wkPrev').disabled = cur===0;
+    $('wkDots').innerHTML = steps.map(function(s,i){ return '<i class="'+(i===cur?'on':(i<cur?'past':''))+(s.kind==='o'?' o':'')+'"></i>'; }).join('');
+
+    if (st.kind==='t'){
+      card = big(inLines[0]) + L('<p>The very first line is <b>t</b>: how many tests are in this file.</p><p>So the file holds <b>4 separate small problems</b>. Your program solves them one by one and prints <b>one output line for each</b>.</p>',
+                                 '<p>اولین خط <b>t</b> است: یعنی این فایل چند تا تست داره.</p><p>پس این فایل <b>۴ تا مسئله‌ی کوچیکِ جدا</b> داره. برنامه‌ات یکی‌یکی حلشون می‌کنه و برای <b>هر کدوم یک خط خروجی</b> چاپ می‌کنه.</p>');
+      vis = '<div class="wk-empty">'+L('The universities appear when a test starts.','دانشگاه‌ها وقتی یک تست شروع بشه ظاهر می‌شن.')+'</div>';
+    } else if (st.kind==='n'){
+      var ds = []; for (var i=1; i<=tc.n; i++) ds.push('<span class="vdot">#'+i+'</span>');
+      card = big(tc.n) + L('<p>A new test starts. This one number <b>n = '+tc.n+'</b> tells you two things at once: there are <b>'+tc.n+' students</b> (numbered #1 … #'+tc.n+') and <b>'+tc.n+' universities</b> (numbered 1 … '+tc.n+').</p><p class="wk-note">We don’t know yet who studies where: that’s the next line.</p>',
+                           '<p>یک تست جدید شروع شد. همین یک عدد <b>n = '+tc.n+'</b> دو چیز رو با هم می‌گه: <b>'+faN(tc.n)+' دانشجو</b> داریم (با شماره‌ی #1 تا #'+tc.n+') و <b>'+faN(tc.n)+' دانشگاه</b> (با شماره‌ی 1 تا '+tc.n+').</p><p class="wk-note">هنوز نمی‌دونیم کی کجا درس می‌خونه؛ اون توی خط بعده.</p>');
+      vis = '<div class="wk-loose">'+ds.join('')+'</div>';
+    } else if (st.kind==='u'){
+      var pairs = tc.u.map(function(x,i){ return '<span class="pair">#'+(i+1)+' → <b>U'+x+'</b></span>'; }).join('');
+      var used = new Set(tc.u), empty = []; for (var v=1; v<=tc.n; v++) if (!used.has(v)) empty.push(v);
+      card = big(tc.u.join(' ')) + L('<p>The i-th number is the <b>university of student #i</b>.</p><div class="pairs">'+pairs+'</div>',
+                                      '<p>عدد i-ام می‌گه <b>دانشجوی #i توی کدوم دانشگاهه</b>.</p><div class="pairs">'+pairs+'</div>') +
+        (empty.length ? L('<p class="wk-note">Universities '+fmtList(empty)+' have nobody here. They exist, but they will never send a team.</p>',
+                          '<p class="wk-note">دانشگاه‌های '+fmtList(empty)+' این‌جا هیچ دانشجویی ندارن. وجود دارن، ولی هیچ‌وقت تیمی نمی‌فرستن.</p>')
+                      : L('<p class="wk-note">Only one student and one university here.</p>','<p class="wk-note">این‌جا فقط یک دانشجو و یک دانشگاه داریم.</p>'));
+      vis = uniHTML(tc, 0, 'ids');
+    } else if (st.kind==='s'){
+      var p2 = tc.s.map(function(x,i){ return '<span class="pair">#'+(i+1)+' = <b>'+x+'</b></span>'; }).join('');
+      card = big(tc.s.join(' ')) + L('<p>The <b>skill</b> of each student, in the same order: #1, #2, …</p><div class="pairs">'+p2+'</div><p class="wk-note">Below, each university now lines its students up <b>strongest first</b>. That is the order teams are cut from; the order in the input doesn’t matter.</p>',
+                                      '<p><b>مهارتِ</b> هر دانشجو، به همون ترتیب: #1، #2، …</p><div class="pairs">'+p2+'</div><p class="wk-note">پایین، هر دانشگاه حالا دانشجوهاش رو <b>اول قوی‌ترها</b> به صف کرده. تیم‌ها از همین صف بریده می‌شن؛ ترتیبِ توی ورودی مهم نیست.</p>');
+      vis = uniHTML(tc, 0, 'line') + '<div class="dirnote"><span>'+L('strongest','قوی‌ترین')+'</span><span>→</span><span>'+L('weakest','ضعیف‌ترین')+'</span></div>';
+    } else if (st.kind==='o'){
+      var ans = answers(tc), k = pick[st.test];
+      var picks = '<div class="kpicks">'+ans.map(function(a,i){ return '<button data-k="'+(i+1)+'" aria-pressed="'+(i+1===k)+'"><b>'+a+'</b><i>k='+(i+1)+'</i></button>'; }).join('')+'</div>';
+      var U = unis(tc), rows = U.map(function(u){
+        var r = split(u,k);
+        var m = r.teams.length ? r.teams.map(function(t){ return '['+t.m.map(function(x){ return x.s; }).join('+')+']'; }).join(' + ')+' = '+r.sub : L('no team → 0','بدون تیم → 0');
+        return '<tr><td>'+L('Uni ','دانشگاه ')+u.id+'</td><td class="m">'+m+'</td></tr>';
+      }).join('');
+      var table = '<table class="wk-rep">'+rows+'<tr class="tot"><td>'+L('Total','جمع')+'</td><td class="m">'+ans[k-1]+' <span class="wk-ok">✓</span></td></tr></table>';
+      var extra = '';
+      if (st.test===1) extra = L('<p class="wk-note">Compare k = 2 (20705) with k = 3 (22805): a <b>bigger</b> team size gives a <b>bigger</b> total here.</p>','<p class="wk-note">k = 2 (20705) رو با k = 3 (22805) مقایسه کن: این‌جا اندازه‌ی تیم <b>بزرگ‌تر</b>، مجموع <b>بیشتری</b> داده.</p>');
+      if (st.test===2) extra = L('<p class="wk-note">Look at k = 4, 5, 6: the answer drops, then climbs back up.</p>','<p class="wk-note">به k = 4، 5، 6 نگاه کن: جواب کم می‌شه، بعد دوباره بالا می‌ره.</p>');
+      card = big(outLines[st.test], true) + (tc.n===1 ? L('<p>Here n = 1, so there is <b>just one number</b>, for k = 1:</p>','<p>این‌جا n = 1 است، پس <b>فقط یک عدد</b> داریم، برای k = 1:</p>') : L('<p>One number <b>for every k from 1 to '+tc.n+'</b>, in order. Tap one to see its teams:</p>','<p>یک عدد <b>برای هر k از 1 تا '+tc.n+'</b>، به ترتیب. روی هر کدوم بزن تا تیم‌هاش رو ببینی:</p>')) +
+             picks + '<p class="wk-note" style="margin-bottom:2px">'+L('Check for k = '+k+':','بررسیِ k = '+k+':')+'</p>' + table + extra;
+      vis = uniHTML(tc, k, 'teams');
+    }
+    $('wkCard').innerHTML = card; $('wkVis').innerHTML = vis;
+    if (st.kind==='o') $('wkCard').querySelectorAll('.kpicks button').forEach(function(b){
+      b.addEventListener('click', function(){ pick[st.test] = +b.getAttribute('data-k'); render(); var nb = $('wkCard').querySelector('[data-k="'+pick[st.test]+'"]'); if (nb) nb.focus(); });
+    });
+  }
+  function fmtList(a){ return (a.length > 2 && a[a.length-1]-a[0]===a.length-1) ? a[0]+'–'+a[a.length-1] : a.join(L(', ','، ')); }
+  $('wkNext').addEventListener('click', function(){ cur = cur===steps.length-1 ? 0 : cur+1; render(); });
+  $('wkPrev').addEventListener('click', function(){ if (cur>0){ cur--; render(); } });
+  host.tabIndex = 0;
+  host.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('button')) return;
+    var fwd = document.documentElement.dir==='rtl' ? 'ArrowLeft' : 'ArrowRight', back = fwd==='ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
+    if (e.key===fwd){ e.preventDefault(); $('wkNext').click(); } if (e.key===back){ e.preventDefault(); $('wkPrev').click(); }
+  });
+  render();
+  return render;
+})();
+
+/* ---------- playground ---------- */
+var NOTES = [
+  {en:'Two universities, cut with the same k. Watch which students get dropped each time: always the weakest ones of their own university. From k = 5 on, nobody has enough students.',
+   fa:'دو دانشگاه که با یک k یکسان بریده می‌شن. ببین هر بار کی حذف می‌شه: همیشه ضعیف‌ترین‌های همون دانشگاه. از k = 5 به بعد، هیچ دانشگاهی دانشجوی کافی نداره.'},
+  {en:'Three universities with 3, 4 and 3 students. The bars are not a staircase going down: k = 3 beats k = 2.',
+   fa:'سه دانشگاه با ۳، ۴ و ۳ دانشجو. ستون‌ها یک پله‌ی رو به پایین نیستن: k = 3 از k = 2 بهتره.'},
+  {en:'Everyone is at one university. The answer jumps around: 43, 43, 43, 32, 38, 43. For each k, count how many students stay home.',
+   fa:'همه توی یک دانشگاهن. جواب بالا پایین می‌ره: 43، 43، 43، 32، 38، 43. برای هر k بشمار چند نفر خونه می‌مونن.'},
+  {en:'The smallest possible test: one student forms a team alone when k = 1.',
+   fa:'کوچیک‌ترین تست ممکن: وقتی k = 1 باشه، یک دانشجو تنهایی یک تیم می‌شه.'}
+];
+var custom = {n:7, u:[1,2,1,2,1,2,1], s:[6,8,3,1,5,1,5]};
+var curTest = 0, curK = 1, tcNow = SAMPLE[0], ansNow = answers(tcNow);
+function testText(tc){ return tc.n+'\n'+tc.u.join(' ')+'\n'+tc.s.join(' '); }
+function buildTabs(){
+  var t = $('tabs'); t.innerHTML = '';
+  SAMPLE.map(function(x,i){ return L('Test '+(i+1),'تست '+faN(i+1)); }).concat([L('✏️ Your own','✏️ تست خودت')]).forEach(function(l,i){
+    var b = document.createElement('button'); b.textContent = l; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i===curTest?'true':'false');
+    b.addEventListener('click', function(){ showTest(i); }); t.appendChild(b);
+  });
+}
+function showTest(i){
+  curTest = i;
+  $('tabs').querySelectorAll('button').forEach(function(b,j){ b.setAttribute('aria-selected', j===i?'true':'false'); });
+  var isC = i===SAMPLE.length;
+  tcNow = isC ? custom : SAMPLE[i]; ansNow = answers(tcNow);
+  $('tIn').hidden = isC; $('custom').hidden = !isC;
+  $('tIn').textContent = testText(tcNow);
+  if (isC && !$('cIn').value) $('cIn').value = testText(custom);
+  $('tDesc').textContent = isC ? L('Write a test in the same 3-line format: n, then the universities, then the skills. Keep n ≤ 40 so it fits on screen. Try to build a case where a bigger k gives a bigger answer.',
+                                   'یک تست با همون قالب ۳ خطی بنویس: n، بعد دانشگاه‌ها، بعد مهارت‌ها. n رو حداکثر 40 بذار تا توی صفحه جا بشه. سعی کن حالتی بسازی که k بزرگ‌تر جواب بزرگ‌تری بده.')
+                               : L(NOTES[i].en, NOTES[i].fa);
+  var sl = $('kSl'); sl.max = tcNow.n; curK = Math.min(curK, tcNow.n); if (curK < 1) curK = 1;
+  sl.disabled = tcNow.n===1;
+  drawLab();
+}
+function drawLab(){
+  $('kSl').value = curK; $('kV').textContent = curK; $('kS').textContent = ansNow[curK-1];
+  $('kPrev').disabled = curK<=1; $('kNext').disabled = curK>=tcNow.n;
+  $('labUnis').innerHTML = uniHTML(tcNow, curK, 'teams');
+  var mx = Math.max.apply(null, ansNow.concat([1]));
+  $('kChart').innerHTML = ansNow.map(function(a,i){
+    var h = a ? Math.max(4, a/mx*100) : 3;
+    return '<button class="kb'+(i+1===curK?' on':'')+(a?'':' zero')+'" data-k="'+(i+1)+'" aria-label="k = '+(i+1)+': '+a+'"><em>'+a+'</em><i style="height:'+(h*0.72)+'%"></i><span>'+(tcNow.n>24 && (i+1)%5 && i+1!==curK ? '' : (i+1))+'</span></button>';
+  }).join('');
+  $('kOut').innerHTML = ansNow.map(function(a,i){ return i+1===curK ? '<span class="cur">'+a+'</span>' : a; }).join(' ');
+}
+$('kChart').addEventListener('click', function(e){ var b = e.target.closest('[data-k]'); if (!b) return; curK = +b.getAttribute('data-k'); drawLab(); var nb = $('kChart').querySelector('[data-k="'+curK+'"]'); if (nb) nb.focus(); });
+$('kSl').addEventListener('input', function(){ curK = +this.value; drawLab(); });
+$('kPrev').addEventListener('click', function(){ if (curK>1){ curK--; drawLab(); } });
+$('kNext').addEventListener('click', function(){ if (curK<tcNow.n){ curK++; drawLab(); } });
+$('cLoad').addEventListener('click', function(){
+  var lines = $('cIn').value.trim().split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean), err = $('cErr');
+  function fail(en, fa){ err.textContent = L(en, fa); }
+  if (lines.length !== 3) return fail('Expected 3 lines: n, the universities, the skills. Found '+lines.length+'.', 'باید ۳ خط باشه: n، دانشگاه‌ها، مهارت‌ها. الان '+faN(lines.length)+' خط هست.');
+  var n = +lines[0];
+  if (!/^\d+$/.test(lines[0]) || n<1 || n>40) return fail('The first line must be a whole number n from 1 to 40.', 'خط اول باید یک عدد صحیح n بین 1 تا 40 باشه.');
+  var u = lines[1].split(/\s+/).map(Number), s = lines[2].split(/\s+/).map(Number);
+  if (u.length!==n) return fail('Line 2 needs exactly '+n+' universities; it has '+u.length+'.', 'خط ۲ باید دقیقاً '+faN(n)+' دانشگاه داشته باشه؛ الان '+faN(u.length)+' تا داره.');
+  if (u.some(function(x){ return !Number.isInteger(x) || x<1 || x>n; })) return fail('Every university number must be a whole number from 1 to '+n+'.', 'هر شماره‌ی دانشگاه باید عدد صحیحی بین 1 تا '+n+' باشه.');
+  if (s.length!==n) return fail('Line 3 needs exactly '+n+' skills; it has '+s.length+'.', 'خط ۳ باید دقیقاً '+faN(n)+' مهارت داشته باشه؛ الان '+faN(s.length)+' تا داره.');
+  if (s.some(function(x){ return !Number.isInteger(x) || x<1 || x>1e9; })) return fail('Every skill must be a whole number from 1 to 1000000000.', 'هر مهارت باید عدد صحیحی بین 1 تا 1000000000 باشه.');
+  err.textContent = ''; custom = {n:n, u:u, s:s}; curK = 1; showTest(SAMPLE.length);
+});
+buildTabs(); showTest(0);
+
+/* ---------- language toggle ---------- */
+$('langBtn').addEventListener('click', function(){
+  var l = document.documentElement.lang === 'fa' ? 'en' : 'fa';
+  document.documentElement.lang = l; document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
+  try { localStorage.setItem('berlandLang', l); } catch(e){}
+  setPb(); heroDraw(); renderStory(); walkRender(); buildTabs(); showTest(curTest); $('cErr').textContent = '';
+});
+})();
+</script>
+</body>
+</html>

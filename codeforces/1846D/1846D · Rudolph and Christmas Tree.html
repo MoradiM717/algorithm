@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1846D · Rudolph and Christmas Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF3F1; --grid:#D7E2DE; --panel:#F9FCFB; --line:#C6D4CF;
+  --ink:#16302A; --muted:#566C65;
+  --pine:#1E7A52; --pine-soft:rgba(30,122,82,.20); --pine-done:rgba(30,122,82,.45);
+  --magenta:#C2185B; --magenta-soft:rgba(194,24,91,.35);
+  --cyan:#0E7C99; --yellow:#C99400;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+    --ink:#E2EEEA; --muted:#94A9A1;
+    --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+    --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+    --cyan:#4FC3DE; --yellow:#F0C24A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+  --ink:#E2EEEA; --muted:#94A9A1;
+  --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+  --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+  --cyan:#4FC3DE; --yellow:#F0C24A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.85}
+main{max-width:940px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+h1 .en{display:block;direction:ltr;text-align:right;font-weight:500;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:6px}
+h2{font-size:22px;font-weight:700;margin:48px 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+code,.num{font-family:"Vazirmatn",ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.92em}
+
+.statement{border-inline-start:4px solid var(--pine);padding:4px 16px;margin:18px 0 6px}
+.statement p{margin-bottom:6px}
+
+/* stage */
+.stage{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
+.tabs .lbl{color:var(--muted);font-size:14px;margin-inline-end:4px}
+button,select,textarea,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.board{position:relative;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px}
+.board svg{display:block;width:100%;height:auto}
+.badge{position:absolute;top:10px;inset-inline-start:10px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.caption{padding:14px 16px;border-top:1px solid var(--line);min-height:96px}
+.caption .k{font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:var(--paper);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.progress{flex:1;min-width:120px;display:flex;gap:3px;direction:ltr}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--pine)}
+.sum{font-weight:700;white-space:nowrap}
+.mode{display:flex;gap:6px;margin-inline-start:auto}
+.warn{display:none;padding:10px 16px;border-top:1px solid var(--line);background:var(--magenta-soft)}
+.warn.show{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:0 16px 12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+
+/* svg classes */
+.br{fill:var(--pine-soft);stroke:var(--pine);stroke-width:1.6}
+.ghost{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.cap{fill:var(--magenta-soft);stroke:var(--magenta);stroke-width:1.8}
+.union{fill:var(--pine);opacity:.85;stroke:var(--pine);stroke-width:.6}
+.done{fill:var(--pine-done);stroke:none}
+.cur{fill:var(--pine);opacity:.9}
+.nextT{fill:none;stroke:var(--cyan);stroke-width:2}
+.cut{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:6 4}
+.trunk{stroke:var(--ink);stroke-width:2}
+.tick{fill:var(--muted);font-size:12px;font-family:Vazirmatn,sans-serif}
+.tickline{stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 4;opacity:.6}
+.lab-t{fill:var(--ink);font-size:13px;font-family:Vazirmatn,sans-serif;font-weight:700}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .55s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .6s ease-out}
+.pulse{animation:pulse 1.4s ease-in-out 2}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.grow,.fade,.pulse{animation:none}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.lab .board{border-inline-end:1px solid var(--line)}
+.lab .side{padding:16px}
+.slider{margin-bottom:12px}
+.slider label{display:flex;justify-content:space-between;font-size:14px}
+.slider input{width:100%;accent-color:var(--pine)}
+table.read{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.read td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.read td:last-child{text-align:left;font-weight:700}
+@media (max-width:720px){.lab{grid-template-columns:1fr}.lab .board{border-inline-end:none;border-bottom:1px solid var(--line)}}
+
+/* custom */
+.custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:10px}
+.custom textarea{direction:ltr;width:min(100%,320px);height:72px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;resize:vertical}
+.err{color:var(--magenta);font-size:14px}
+
+/* hints */
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:1.4em;color:var(--pine)}
+details[open] summary::before{content:"−"}
+details>div{padding-bottom:12px}
+.formula{direction:ltr;text-align:center;font-size:18px;margin:8px 0;font-weight:700}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>یه درخت کریسمس، چندتا مثلث،<br>و یه کارتریج که داره تموم می‌شه
+    <span class="en">Codeforces 1846D · Rudolph and Christmas Tree</span></h1>
+
+  <div class="statement">
+    <p>یه تنه‌ی عمودی داریم (ضخامت صفر) و <b>n</b> تا شاخه‌ی مثلثی <b>عین هم</b>: مثلث متساوی‌الساقین با قاعده‌ی <code>d</code> و ارتفاع <code>h</code>. قاعده‌ی شاخه‌ی i افقی و روی ارتفاع <code>y_i</code>ئه و تنه دقیقاً از وسطش رد می‌شه. <code>y</code>ها اکیداً صعودی‌ان.</p>
+    <p>سؤال: <b>مساحت کل ناحیه‌ی سبز</b> (یعنی اجتماع مثلث‌ها؛ جایی که دو تا روی هم افتادن یه بار حساب می‌شه). خطای <span class="ltr">10⁻⁶</span> قبوله.</p>
+  </div>
+
+  <section class="stage" aria-label="انیمیشن">
+    <div class="tabs" id="tabs"><span class="lbl">test:</span></div>
+    <div class="board">
+      <svg id="tree" viewBox="0 0 640 440" direction="ltr" role="img" aria-label="شکل درخت"></svg>
+      <span class="badge" id="badge" hidden>محورها جدا scale شدن تا شکل دیده بشه</span>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--pine)">ناحیه‌ای که جوهر می‌خواد</span>
+      <span style="--c:var(--magenta)">بخشی که دوبار حساب می‌شه (overlap)</span>
+      <span style="--c:var(--cyan)">شاخه‌ی بعدی / خط برش</span>
+    </div>
+    <div class="caption" id="caption"></div>
+    <div class="warn" id="warn">
+      حالت «مسیر حل» الگوریتم رو قدم‌به‌قدم لو می‌ده. اگه می‌خوای خودت به ایده برسی، اول بخش آزمایشگاه و hintها رو امتحان کن.
+      <button class="btn" id="unlock">باشه، نشونم بده</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="reset" aria-label="از اول">⟲ از اول</button>
+      <button class="btn" id="prev">قبلی</button>
+      <button class="btn primary" id="play">پخش</button>
+      <button class="btn" id="next">بعدی</button>
+      <select id="speed" aria-label="سرعت"><option value="0.5">آهسته</option><option value="1" selected>عادی</option><option value="2">سریع</option></select>
+      <div class="progress" id="progress"></div>
+      <span class="sum" id="sum"></span>
+      <div class="mode">
+        <button class="chip" id="mProblem" aria-pressed="true">صورت مسئله</button>
+        <button class="chip" id="mSolution" aria-pressed="false">مسیر حل (spoiler)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="custom">
+    <textarea id="customIn" aria-label="test دلخواه" spellcheck="false">3 4 2
+1 4 5</textarea>
+    <div>
+      <button class="btn" id="customBtn">رسم test دلخواه</button>
+      <p class="err" id="customErr"></p>
+      <p style="font-size:14px;color:var(--muted)">فرمت عین input سؤال: خط اول <code>n d h</code>، خط دوم <code>y</code>ها.</p>
+    </div>
+  </div>
+
+  <h2>آزمایشگاه: فقط دو تا شاخه</h2>
+  <p>کل سؤال توی همین دو تا مثلث خلاصه می‌شه. فاصله‌ی قاعده‌ها رو تغییر بده و ببین تیکه‌ی صورتی چه شکلیه و مساحتش چطور با فاصله عوض می‌شه. دقت کن ستون آخر جدول با کدوم عدد دیگه رابطه داره.</p>
+  <section class="lab">
+    <div class="board"><svg id="labSvg" viewBox="0 0 380 330" direction="ltr" role="img" aria-label="دو مثلث"></svg></div>
+    <div class="side">
+      <div class="slider"><label><span>فاصله‌ی قاعده‌ها <code>y₂ − y₁</code></span><b class="num" id="gV"></b></label><input type="range" id="g" min="0" max="9" step="0.1" value="1.5"></div>
+      <div class="slider"><label><span>قاعده <code>d</code></span><b class="num" id="dV"></b></label><input type="range" id="d" min="1" max="10" step="1" value="4"></div>
+      <div class="slider"><label><span>ارتفاع <code>h</code></span><b class="num" id="hV"></b></label><input type="range" id="h" min="1" max="6" step="1" value="3"></div>
+      <table class="read" id="read"></table>
+    </div>
+  </section>
+
+  <h2>Hintها (به ترتیب باز کن)</h2>
+  <details><summary>Hint ۱ · اجتماع n تا مثلث ترسناکه، ولی اینجا نه</summary><div>
+    <p>همه‌ی مثلث‌ها هم‌شکل‌ان، هم‌مرکزن و پایه‌هاشون مرتب. برای شاخه‌ی i فقط شاخه‌ی <b>i+1</b> مهمه. چرا؟ تیکه‌ای از شاخه‌ی i که بالای <code>y_{i+1}</code>ئه کامل داخل شاخه‌ی i+1 جا می‌شه (چون شاخه‌ی i+1 توی هر ارتفاعی پهن‌تر از شاخه‌ی i ئه). پس شاخه‌های بالاتر چیز جدیدی از i قایم نمی‌کنن.</p>
+    <p>یعنی جواب = جمعِ «قسمتی از هر شاخه که زیر شاخه‌ی بعدی نرفته».</p>
+  </div></details>
+  <details><summary>Hint ۲ · تیکه‌ی قایم‌شده چه شکلیه؟</summary><div>
+    <p>یه مثلثه که نوکش همون نوک شاخه‌ی i ئه و قاعده‌اش روی خط <code>y = y_{i+1}</code>. یعنی با شاخه‌ی اصلی <b>متشابه</b>ئه. ارتفاعش چقدره؟ اگه منفی شد یعنی چی؟</p>
+  </div></details>
+  <details><summary>Hint ۳ · نسبت تشابه</summary><div>
+    <div class="formula">k = (y_i + h − y_{i+1}) / h</div>
+    <p>وقتی همه‌ی طول‌ها k برابر می‌شن، مساحت چند برابر می‌شه؟ برگرد به آزمایشگاه و ستون «نسبت» رو با k مقایسه کن.</p>
+  </div></details>
+  <details><summary>Hint ۴ · جاهایی که WA یا TLE می‌گیری</summary><div>
+    <p>اگه <code>k ≤ 0</code> بود یعنی فاصله دارن و چیزی کم نمی‌شه، نه اینکه مقدار منفی کم کنی. شاخه‌ی آخر هیچ‌وقت چیزی ازش قایم نمی‌شه. output رو با رقم اعشار کافی چاپ کن (مثلاً ۹ رقم). <code>t</code> تا <span class="ltr">10⁴</span> و جمع n تا <span class="ltr">2·10⁵</span>ئه؛ توی Python ورودی رو یه‌جا با <code>sys.stdin</code> بخون. هر test باید <span class="ltr">O(n)</span> باشه.</p>
+  </div></details>
+
+  <footer>نکته: توی test ۴ (d=1, h=200000) نسبت ابعاد خیلی کشیده‌ست، برای همین محورها جدا scale شدن؛ مساحت‌ها همه دقیق و با عدد واقعی حساب می‌شن.</footer>
+</main>
+
+<script>
+(function(){
+const SAMPLES=[
+  {d:4,h:2,y:[1,4,5],ans:"11"},
+  {d:5,h:1,y:[3],ans:"2.5"},
+  {d:6,h:6,y:[1,2,3,4],ans:"34.5"},
+  {d:1,h:200000,y:[1,200000],ans:"199999.9999975"},
+  {d:4,h:3,y:[9,11],ans:"11.333333"}
+];
+let T=SAMPLES[0], mode="problem", step=0, timer=null, unlocked=false;
+const $=id=>document.getElementById(id);
+
+function fmt(x){
+  if(Math.abs(x-Math.round(x))<1e-12) return String(Math.round(x));
+  return String(parseFloat(x.toFixed(7)));
+}
+function analyze(t){
+  const {d,h,y}=t, n=y.length, A=d*h/2; let sum=0; const parts=[];
+  for(let i=0;i<n;i++){
+    const ov = i<n-1 ? Math.max(0,y[i]+h-y[i+1]) : 0;
+    const k=ov/h, hid=A*k*k, vis=A-hid; sum+=vis;
+    parts.push({ov,k,hid,vis,sum});
+  }
+  return {A,parts,total:sum};
+}
+function frame(t){
+  const W=640,H=440,pl=78,pr=24,pt=22,pb=30,aw=W-pl-pr,ah=H-pt-pb;
+  const n=t.y.length, ymin=t.y[0], ymax=t.y[n-1]+t.h, span=ymax-ymin;
+  const s=Math.min(aw/t.d, ah/span);
+  const distorted=(t.d*s<aw*0.3)||(span*s<ah*0.3);
+  let sx,sy;
+  if(distorted){sx=aw*0.75/t.d; sy=ah/span;} else {sx=sy=s;}
+  const cx=pl+aw/2;
+  return {W,H,pl,distorted,X:x=>cx+x*sx,Y:v=>H-pb-(v-ymin)*sy,ymin,ymax};
+}
+function poly(f,pts,cls,extra=""){
+  return `<polygon class="${cls}" ${extra} points="${pts.map(p=>f.X(p[0]).toFixed(2)+","+f.Y(p[1]).toFixed(2)).join(" ")}"/>`;
+}
+function geo(t,i,a){
+  const {d,h,y}=t, p=a.parts[i], tri=[[-d/2,y[i]],[d/2,y[i]],[0,y[i]+h]];
+  if(p.ov>0){
+    const w=d/2*p.k, yc=y[i+1];
+    return {tri,cap:[[-w,yc],[w,yc],[0,y[i]+h]],vis:[[-d/2,y[i]],[d/2,y[i]],[w,yc],[-w,yc]]};
+  }
+  return {tri,cap:null,vis:tri};
+}
+function ticks(t,f){
+  let vals=[];
+  if(t.y.length<=10){t.y.forEach(v=>{vals.push(v);vals.push(v+t.h);});}
+  else vals=[f.ymin,f.ymax];
+  vals=[...new Set(vals)].sort((a,b)=>a-b);
+  let out="", last=-1e9;
+  for(const v of vals){
+    const py=f.Y(v);
+    if(Math.abs(py-last)<15) continue; last=py;
+    out+=`<line class="tickline" x1="${f.pl}" x2="${f.W-24}" y1="${py}" y2="${py}"/><text class="tick" x="${f.pl-8}" y="${py+4}" text-anchor="end">y=${v}</text>`;
+  }
+  return out;
+}
+function totalSteps(){const n=T.y.length; return mode==="problem"? n+3 : n+2;}
+
+function render(){
+  const t=T, n=t.y.length, a=analyze(t), f=frame(t), G=t.y.map((_,i)=>geo(t,i,a));
+  let g=ticks(t,f);
+  g+=`<line class="trunk" x1="${f.X(0)}" x2="${f.X(0)}" y1="${f.Y(f.ymin)+10}" y2="${f.Y(f.ymax)-6}"/>`;
+  let cap="", sum="";
+  const A=a.A, nb=i=>`شاخه‌ی ${i+1}`;
+
+  if(mode==="problem"){
+    if(step===0){
+      cap=`تنه یه خط عمودیه با ضخامت صفر. قراره <span class="k">${n}</span> تا شاخه‌ی مثلثی روش سوار کنیم، همه با <code>d = ${t.d}</code> و <code>h = ${t.h}</code>. مساحت هر شاخه به‌تنهایی <code>d·h/2 = ${fmt(A)}</code>ئه.`;
+    } else if(step<=n){
+      const i=step-1;
+      for(let j=0;j<i;j++) g+=poly(f,G[j].tri,"br");
+      g+=poly(f,G[i].tri,"br grow");
+      cap=`<span class="k">${nb(i)}</span>: قاعده روی <code>y = ${t.y[i]}</code>، نوک روی <code>y + h = ${t.y[i]+t.h}</code>. وسط قاعده دقیقاً روی تنه‌ست.`;
+      if(i>0){
+        const top=t.y[i-1]+t.h;
+        cap+= top>t.y[i]
+          ? ` نوک ${nb(i-1)} (<code>${top}</code>) بالاتر از قاعده‌ی این یکیه، پس <b>روی هم افتادن</b> (جایی که رنگ پررنگ‌تر شده).`
+          : ` نوک ${nb(i-1)} (<code>${top}</code>) به این قاعده نمی‌رسه، پس فاصله دارن.`;
+      }
+    } else if(step===n+1){
+      for(let j=0;j<n;j++) g+=poly(f,G[j].tri,"br");
+      let any=false;
+      for(let j=0;j<n;j++) if(G[j].cap){any=true; g+=poly(f,G[j].cap,"cap pulse");}
+      cap= any
+        ? `قسمت‌های <b style="color:var(--magenta)">صورتی</b> جاهاییه که دوتا شاخه روی هم افتادن. پرینتر اونجا جوهر رو یه بار می‌ریزه، پس <b>نباید دوبار</b> حساب بشه. حواست باشه هر تیکه‌ی صورتی نوکِ یه شاخه‌ست.`
+        : `اینجا هیچ دوتا شاخه‌ای روی هم نیفتادن، پس جواب همون جمع ساده‌ی مساحت‌هاست.`;
+    } else {
+      for(let j=0;j<n;j++) g+=poly(f,G[j].tri,"ghost");
+      for(let j=0;j<n;j++) g+=poly(f,G[j].vis,"union fade");
+      cap=`کل ناحیه‌ی سبز همون چیزیه که سؤال می‌خواد: <span class="k num">${fmt(a.total)}</span> (output نمونه: <code>${t.ans??"—"}</code>). اگه بی‌حواس <code>n · d·h/2</code> می‌زدی می‌شد <code>${fmt(n*A)}</code> که غلطه. حالا سؤال اینه: چطور بدون هندسه‌ی سنگین، صورتی‌ها رو کم کنیم؟`;
+      sum=`جواب: ${fmt(a.total)}`;
+    }
+  } else {
+    for(let j=0;j<n;j++) g+=poly(f,G[j].tri,"ghost");
+    if(step===0){
+      cap=`از پایین شروع می‌کنیم و برای هر شاخه فقط یه سؤال می‌پرسیم: «چه تیکه‌ای ازش زیر <b>شاخه‌ی بعدی</b> قایم شده؟» شاخه‌های بالاتر مهم نیستن، چون هرچی اونا بپوشونن شاخه‌ی بعدی قبلاً پوشونده.`;
+      sum="مجموع: 0";
+    } else if(step<=n){
+      const i=step-1, p=a.parts[i];
+      for(let j=0;j<i;j++) g+=poly(f,G[j].vis,"done");
+      g+=poly(f,G[i].vis,"cur fade");
+      if(G[i].cap) g+=poly(f,G[i].cap,"cap fade");
+      if(i<n-1){
+        g+=poly(f,G[i+1].tri,"nextT");
+        const yc=f.Y(t.y[i+1]);
+        g+=`<line class="cut" x1="${f.pl}" x2="${f.W-24}" y1="${yc}" y2="${yc}"/>`;
+      }
+      if(i===n-1){
+        cap=`<span class="k">${nb(i)}</span> (آخری): بالاسرش چیزی نیست، کامل حساب می‌شه: <code>+ ${fmt(A)}</code>`;
+      } else if(p.ov>0){
+        cap=`<span class="k">${nb(i)}</span>: قاعده‌ی شاخه‌ی بعدی (<code>${t.y[i+1]}</code>) از نوک این یکی (<code>${t.y[i]+t.h}</code>) پایین‌تره. ارتفاع overlap = <code>${fmt(p.ov)}</code>، پس <code>k = ${fmt(p.ov)}/${t.h} = ${fmt(p.k)}</code>. تیکه‌ی صورتی مثلثیه متشابه با شاخه که همه‌ی طول‌هاش k برابرن ⇒ مساحتش <code>A·k² = ${fmt(p.hid)}</code>. سهم این شاخه: <code>${fmt(A)} − ${fmt(p.hid)} = ${fmt(p.vis)}</code>`;
+      } else {
+        cap=`<span class="k">${nb(i)}</span>: شاخه‌ی بعدی از <code>y = ${t.y[i+1]}</code> شروع می‌شه که بالاتر یا مساوی نوک این یکیه (<code>${t.y[i]+t.h}</code>). هیچی قایم نشده (k ≤ 0 رو صفر بگیر): <code>+ ${fmt(A)}</code>`;
+      }
+      sum=`مجموع: ${fmt(p.sum)}`;
+    } else {
+      for(let j=0;j<n;j++) g+=poly(f,G[j].vis,"union fade");
+      cap=`تموم. جواب = <span class="k num">${fmt(a.total)}</span> (output نمونه: <code>${t.ans??"—"}</code>). یه حلقه روی شاخه‌ها، هر کدوم با شاخه‌ی بعدیش مقایسه: <span class="ltr">O(n)</span>.`;
+      sum=`جواب: ${fmt(a.total)}`;
+    }
+  }
+  $("tree").innerHTML=g;
+  $("badge").hidden=!f.distorted;
+  $("caption").innerHTML=cap;
+  $("sum").textContent=sum;
+  const N=totalSteps();
+  $("progress").innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<=step?"on":""}"></i>`).join("");
+  $("prev").disabled=step===0;
+  $("next").disabled=step>=N-1;
+}
+
+function stop(){clearInterval(timer);timer=null;$("play").textContent="پخش";}
+function play(){
+  if(timer){stop();return;}
+  if(step>=totalSteps()-1) step=0;
+  $("play").textContent="توقف";
+  render();
+  timer=setInterval(()=>{
+    if(step>=totalSteps()-1){stop();return;}
+    step++; render();
+  }, 1700/parseFloat($("speed").value));
+}
+$("play").onclick=play;
+$("next").onclick=()=>{stop(); if(step<totalSteps()-1){step++;render();}};
+$("prev").onclick=()=>{stop(); if(step>0){step--;render();}};
+$("reset").onclick=()=>{stop();step=0;render();};
+$("speed").onchange=()=>{if(timer){stop();play();}};
+
+function setMode(m){
+  stop(); mode=m; step=0;
+  $("mProblem").setAttribute("aria-pressed",m==="problem");
+  $("mSolution").setAttribute("aria-pressed",m==="solution");
+  render();
+}
+$("mProblem").onclick=()=>{$("warn").classList.remove("show");setMode("problem");};
+$("mSolution").onclick=()=>{ if(unlocked) setMode("solution"); else $("warn").classList.add("show"); };
+$("unlock").onclick=()=>{unlocked=true;$("warn").classList.remove("show");setMode("solution");};
+
+const tabs=$("tabs");
+function selectTest(t,btn){
+  stop(); T=t; step=0;
+  tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  if(btn) btn.setAttribute("aria-pressed","true");
+  render();
+}
+SAMPLES.forEach((s,k)=>{
+  const b=document.createElement("button");
+  b.className="chip"; b.textContent=`#${k+1}  (n=${s.y.length}, d=${s.d}, h=${s.h})`;
+  b.style.direction="ltr";
+  b.setAttribute("aria-pressed",k===0);
+  b.onclick=()=>selectTest(s,b);
+  tabs.appendChild(b);
+});
+
+$("customBtn").onclick=()=>{
+  const tok=$("customIn").value.trim().split(/\s+/).map(Number);
+  const err=$("customErr"); err.textContent="";
+  if(tok.length<4||tok.some(isNaN)){err.textContent="فرمت درست نیست: n d h و بعد n تا عدد.";return;}
+  const [n,d,h]=tok, y=tok.slice(3,3+n);
+  if(n<1||d<=0||h<=0){err.textContent="n، d و h باید مثبت باشن.";return;}
+  if(y.length!==n){err.textContent=`گفتی n = ${n} ولی ${y.length} تا y دادی.`;return;}
+  for(let i=1;i<n;i++) if(y[i]<=y[i-1]){err.textContent="yها باید اکیداً صعودی باشن.";return;}
+  if(n>60){err.textContent="برای اینکه شکل خوانا بمونه حداکثر ۶۰ تا شاخه رسم می‌شه.";return;}
+  selectTest({d,h,y,ans:null},null);
+};
+
+/* ---------- lab ---------- */
+function lab(){
+  const d=+$("d").value, h=+$("h").value;
+  $("g").max=(1.5*h).toFixed(1);
+  let gap=Math.min(+$("g").value,1.5*h);
+  $("gV").textContent=gap.toFixed(1); $("dV").textContent=d; $("hV").textContent=h;
+  const W=380,H=330,pad=30, s=Math.min((W-2*pad)/d,(H-2*pad-10)/(2.5*h));
+  const cx=W/2, by=H-pad;
+  const X=x=>cx+x*s, Y=v=>by-v*s, P=pts=>pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ");
+  const A=d*h/2, ov=Math.max(0,h-gap), k=ov/h, hid=A*k*k;
+  let o=`<line class="trunk" x1="${cx}" x2="${cx}" y1="${by+8}" y2="${Y(gap+h)-6}"/>`;
+  if(ov>0){
+    const w=d/2*k;
+    o+=`<polygon class="cur" points="${P([[-d/2,0],[d/2,0],[w,gap],[-w,gap]])}"/>`;
+    o+=`<polygon class="cap" points="${P([[-w,gap],[w,gap],[0,h]])}"/>`;
+    // height bracket
+    const bx=X(d/2)+14;
+    o+=`<line stroke="var(--magenta)" stroke-width="1.5" x1="${bx}" x2="${bx}" y1="${Y(gap)}" y2="${Y(h)}"/>`;
+    o+=`<line stroke="var(--magenta)" stroke-width="1.5" x1="${bx-4}" x2="${bx+4}" y1="${Y(gap)}" y2="${Y(gap)}"/><line stroke="var(--magenta)" stroke-width="1.5" x1="${bx-4}" x2="${bx+4}" y1="${Y(h)}" y2="${Y(h)}"/>`;
+    o+=`<text class="lab-t" x="${bx+6}" y="${(Y(gap)+Y(h))/2+4}">h·k</text>`;
+    o+=`<text class="lab-t" x="${cx}" y="${Y(gap)+16}" text-anchor="middle" fill="var(--magenta)">d·k</text>`;
+  } else {
+    o+=`<polygon class="cur" points="${P([[-d/2,0],[d/2,0],[0,h]])}"/>`;
+  }
+  o+=`<polygon class="nextT" points="${P([[-d/2,gap],[d/2,gap],[0,gap+h]])}"/>`;
+  o+=`<text class="lab-t" x="${X(-d/2)-6}" y="${by+4}" text-anchor="end">y₁</text>`;
+  o+=`<text class="lab-t" x="${X(-d/2)-6}" y="${Y(gap)+4}" text-anchor="end" fill="var(--cyan)">y₂</text>`;
+  $("labSvg").innerHTML=o;
+  $("read").innerHTML=`
+    <tr><td>ارتفاع overlap = <code>h − (y₂ − y₁)</code></td><td class="num">${fmt(ov)}</td></tr>
+    <tr><td><code>k</code> = ارتفاع overlap / h</td><td class="num">${fmt(k)}</td></tr>
+    <tr><td>مساحت هر شاخه <code>A</code></td><td class="num">${fmt(A)}</td></tr>
+    <tr><td>مساحت صورتی (قایم‌شده)</td><td class="num" style="color:var(--magenta)">${fmt(hid)}</td></tr>
+    <tr><td>سهم شاخه‌ی پایینی</td><td class="num" style="color:var(--pine)">${fmt(A-hid)}</td></tr>
+    <tr><td>نسبت = صورتی / A</td><td class="num">${fmt(hid/A)}</td></tr>`;
+}
+["g","d","h"].forEach(id=>$(id).addEventListener("input",lab));
+
+render(); lab();
+})();
+</script>
+</body>
+</html>
