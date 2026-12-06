@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>522A · Reposts</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{
+  --paper:#EEF3F1; --grid:#D7E2DE; --panel:#F9FCFB; --line:#C6D4CF;
+  --ink:#16302A; --muted:#566C65;
+  --pine:#1E7A52; --pine-soft:rgba(30,122,82,.20); --pine-done:rgba(30,122,82,.45);
+  --magenta:#C2185B; --magenta-soft:rgba(194,24,91,.35);
+  --cyan:#0E7C99; --yellow:#C99400;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+    --ink:#E2EEEA; --muted:#94A9A1;
+    --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+    --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+    --cyan:#4FC3DE; --yellow:#F0C24A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1715; --grid:#1B2925; --panel:#141F1C; --line:#2A3B36;
+  --ink:#E2EEEA; --muted:#94A9A1;
+  --pine:#43C389; --pine-soft:rgba(67,195,137,.18); --pine-done:rgba(67,195,137,.42);
+  --magenta:#F2679A; --magenta-soft:rgba(242,103,154,.35);
+  --cyan:#4FC3DE; --yellow:#F0C24A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.85}
+main{max-width:940px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2;margin:0 0 6px;letter-spacing:-.5px}
+h1 .en{display:block;direction:ltr;text-align:right;font-weight:500;font-size:.42em;color:var(--muted);letter-spacing:0;margin-top:6px}
+h2{font-size:22px;font-weight:700;margin:48px 0 10px}
+p{margin:0 0 12px;max-width:72ch}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+code,.num{font-family:"Vazirmatn",ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.92em}
+
+.statement{border-inline-start:4px solid var(--pine);padding:4px 16px;margin:18px 0 6px}
+.statement p{margin-bottom:6px}
+
+/* stage */
+.stage{margin-top:22px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px;border-bottom:1px solid var(--line);align-items:center}
+.tabs .lbl{color:var(--muted);font-size:14px;margin-inline-end:4px}
+button,select,textarea,input{font:inherit;color:inherit}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.board{position:relative;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px}
+.board svg{display:block;width:100%;height:auto}
+.badge{position:absolute;top:10px;inset-inline-start:10px;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.caption{padding:14px 16px;border-top:1px solid var(--line);min-height:96px}
+.caption .k{font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:5px 14px;cursor:pointer}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:var(--paper);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.progress{flex:1;min-width:120px;display:flex;gap:3px;direction:ltr}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.on{background:var(--pine)}
+.sum{font-weight:700;white-space:nowrap}
+.mode{display:flex;gap:6px;margin-inline-start:auto}
+.warn{display:none;padding:10px 16px;border-top:1px solid var(--line);background:var(--magenta-soft)}
+.warn.show{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);padding:0 16px 12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+
+/* svg classes */
+.br{fill:var(--pine-soft);stroke:var(--pine);stroke-width:1.6}
+.ghost{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.cap{fill:var(--magenta-soft);stroke:var(--magenta);stroke-width:1.8}
+.union{fill:var(--pine);opacity:.85;stroke:var(--pine);stroke-width:.6}
+.done{fill:var(--pine-done);stroke:none}
+.cur{fill:var(--pine);opacity:.9}
+.nextT{fill:none;stroke:var(--cyan);stroke-width:2}
+.cut{stroke:var(--cyan);stroke-width:1.5;stroke-dasharray:6 4}
+.trunk{stroke:var(--ink);stroke-width:2}
+.tick{fill:var(--muted);font-size:12px;font-family:Vazirmatn,sans-serif}
+.tickline{stroke:var(--muted);stroke-width:.6;stroke-dasharray:2 4;opacity:.6}
+.lab-t{fill:var(--ink);font-size:13px;font-family:Vazirmatn,sans-serif;font-weight:700}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .55s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fade .6s ease-out}
+.pulse{animation:pulse 1.4s ease-in-out 2}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.grow,.fade,.pulse{animation:none}}
+
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.lab .board{border-inline-end:1px solid var(--line)}
+.lab .side{padding:16px}
+.slider{margin-bottom:12px}
+.slider label{display:flex;justify-content:space-between;font-size:14px}
+.slider input{width:100%;accent-color:var(--pine)}
+table.read{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.read td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.read td:last-child{text-align:left;font-weight:700}
+@media (max-width:720px){.lab{grid-template-columns:1fr}.lab .board{border-inline-end:none;border-bottom:1px solid var(--line)}}
+
+/* custom */
+.custom{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin-top:10px}
+.custom textarea{direction:ltr;width:min(100%,320px);height:150px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;resize:vertical}
+.err{color:var(--magenta);font-size:14px}
+
+/* hints */
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:10px;padding:0 16px}
+summary{cursor:pointer;padding:12px 0;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"＋";display:inline-block;width:1.4em;color:var(--pine)}
+details[open] summary::before{content:"−"}
+details>div{padding-bottom:12px}
+.formula{direction:ltr;text-align:center;font-size:18px;margin:8px 0;font-weight:700}
+footer{margin-top:40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<main>
+  <h1>یه شوخی، چندتا بازنشر، یک زنجیرهٔ بلند
+    <span class="en">Codeforces 522A · Reposts</span></h1>
+
+  <div class="statement">
+    <p>Polycarp یه پست منتشر می‌کنه. هر خط از <code>n</code> خط بعدی مشخص می‌کنه چه کسی پست رو از چه کسی بازنشر کرده. اسم‌ها به بزرگی و کوچکی حروف حساس نیستن.</p>
+    <p>طول بلندترین زنجیره از Polycarp رو پیدا کن؛ خود Polycarp هم حساب می‌شه. هر نفر فقط یک بار وارد درخت می‌شه و منبع بازنشرش قبلاً پست رو داشته. <code>1 ≤ n ≤ 200</code>.</p>
+  </div>
+
+  <section class="stage" aria-label="انیمیشن">
+    <div class="tabs" id="tabs"><span class="lbl">test:</span></div>
+    <div class="board">
+      <svg id="board" viewBox="0 0 640 440" direction="ltr" role="img" aria-label="درخت بازنشر از Polycarp"></svg>
+      <span class="badge" id="badge" hidden>محورها جدا scale شدن تا شکل دیده بشه</span>
+    </div>
+    <div class="legend">
+      <span style="--c:var(--pine)">بلندترین زنجیره یا مقدار ثبت‌شده</span>
+      <span style="--c:var(--magenta)">دام: تعداد کل افراد</span>
+      <span style="--c:var(--cyan)">بازنشر فعلی</span>
+    </div>
+    <div class="caption" id="caption"></div>
+    <div class="warn" id="warn">
+      حالت «مسیر حل» الگوریتم رو قدم‌به‌قدم لو می‌ده. اگه می‌خوای خودت به ایده برسی، اول آزمایشگاه و hintها رو امتحان کن.
+      <button class="btn" id="unlock">باشه، نشونم بده</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="reset">⟲ از اول</button>
+      <button class="btn" id="prev">قبلی</button>
+      <button class="btn primary" id="play">پخش</button>
+      <button class="btn" id="next">بعدی</button>
+      <select id="speed" aria-label="سرعت"><option value="0.5">آهسته</option><option value="1" selected>عادی</option><option value="2">سریع</option></select>
+      <div class="progress" id="progress"></div>
+      <span class="sum" id="sum"></span>
+      <div class="mode">
+        <button class="chip" id="mProblem" aria-pressed="true">صورت مسئله</button>
+        <button class="chip" id="mSolution" aria-pressed="false">مسیر حل (spoiler)</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="custom">
+    <textarea id="customIn" aria-label="test دلخواه" spellcheck="false">5
+tourist reposted Polycarp
+Petr reposted Tourist
+WJMZBMR reposted Petr
+sdya reposted wjmzbmr
+vepifanov reposted sdya</textarea>
+    <div>
+      <button class="btn" id="customBtn">رسم test دلخواه</button>
+      <p class="err" id="customErr"></p>
+      <p style="font-size:14px;color:var(--muted)">خط اول n، سپس n خط به شکل name1 reposted name2.</p>
+    </div>
+  </div>
+
+  <h2>آزمایشگاه: تعداد نفرات یا طول زنجیره؟</h2>
+  <p>با slider تعیین کن Dana از چه کسی بازنشر کنه. تعداد نفرات ثابت می‌مونه؛ قبل از تغییر، حدس بزن طول بلندترین زنجیره عوض می‌شه یا نه.</p>
+  <section class="lab">
+    <div class="board"><svg id="labSvg" viewBox="0 0 380 330" direction="ltr" role="img"></svg></div>
+    <div class="side">
+      
+      <div class="slider"><label><span>منبع بازنشر Dana </span><b class="num" id="aV"></b></label><input type="range" id="a" min="0" max="2" step="1" value="0"></div>
+      <table class="read" id="read"></table>
+    </div>
+  </section>
+
+  <h2>Hintها (به ترتیب باز کن)</h2>
+  <details><summary>Hint ۱ · چی واقعاً شمرده می‌شه؟</summary><div><p>همهٔ نفرات لزوماً توی یک مسیر نیستن. از ریشه تا یک نفر حرکت کن؛ تعداد رأس‌های مسیر مهمه.</p></div></details>
+  <details><summary>Hint ۲ · درخت و ترتیب ورودی</summary><div><p>هر خط دقیقاً یک یال از منبع به نفر جدید می‌سازه. منبع همیشه قبلاً وارد درخت شده. آیا لازم هست دوباره کل درخت رو بگردی؟</p></div></details>
+  <details><summary>Hint ۳ · از اطلاعات قبلی استفاده کن</summary><div><div class="formula">depth[new] = depth[source] + 1</div><p>depth ریشه برابر ۱ است. بیشترین depth رو نگه دار؛ با یک dictionary می‌تونی هر خط رو همان لحظه پردازش کنی.</p></div></details>
+  <details><summary>Hint ۴ · جاهایی که WA یا TLE می‌گیری</summary><div><p>اسم‌ها رو lowercase کن. ریشه رو ۱ بگیر، نه صفر. درخت ستاره‌ای با ۲۰۰ بازنشر جوابش ۲ است؛ زنجیرهٔ ۲۰۰ بازنشر جوابش ۲۰۱ است. زمان O(n) و حافظه O(n) با طول نام محدود.</p></div></details>
+
+  <footer>برای خوانایی، رسم حداکثر ۵۹ بازنشر رو قبول می‌کنه (۶۰ رأس). محدودیت خود مسئله ۲۰۰ بازنشر است. نام‌های بلند در شکل کوتاه می‌شن ولی در caption کامل هستن. منبع: Codeforces 522A.</footer>
+</main>
+
+<script>
+(function(){
+/* ====== PROBLEM-SPECIFIC PART (replace) ====== */
+
+const SAMPLES=[
+{pairs:[["tourist","Polycarp"],["Petr","Tourist"],["WJMZBMR","Petr"],["sdya","wjmzbmr"],["vepifanov","sdya"]],ans:6},
+{pairs:["Mike","Max","EveryOne","111","VkCup","Codeforces"].map(a=>[a,"Polycarp"]),ans:2},
+{pairs:[["SoMeStRaNgEgUe","PoLyCaRp"]],ans:2}];
+function parseTest(raw){
+ const lines=raw.trim().split(/\r?\n/).map(l=>l.trim());
+ if(!/^\d+$/.test(lines[0]))throw Error("خط اول باید n باشه.");
+ const n=Number(lines.shift());
+ if(n<1||n>200)throw Error("n باید بین ۱ و ۲۰۰ باشه.");
+ if(lines.length!==n)throw Error(`تعداد خط‌های بازنشر باید ${n} باشه.`);
+ if(n>59)throw Error("برای خوانایی شکل حداکثر ۵۹ بازنشر قبول می‌شه.");
+ const seen=new Set(["polycarp"]),pairs=[];
+ for(const [i,l] of lines.entries()){
+  const m=l.match(/^([a-zA-Z0-9]{2,24})\s+reposted\s+([a-zA-Z0-9]{2,24})$/);
+  if(!m)throw Error(`فرمت خط ${i+2} اشتباهه.`);
+  const a=m[1].toLowerCase(),b=m[2].toLowerCase();
+  if(seen.has(a)||!seen.has(b))throw Error(`در خط ${i+2} بازنشرکننده باید جدید و منبع باید قبلاً حاضر باشه.`);
+  seen.add(a);pairs.push([m[1],m[2]]);
+ }
+ return {pairs,ans:null};
+}
+function label(t){return `n=${t.pairs.length}`;}
+function tree(pairs){
+ const nodes=[{name:"polycarp",parent:-1,d:1,kids:[]}], ids=new Map([["polycarp",0]]);
+ for(const [aa,bb] of pairs){const name=aa.toLowerCase(),parent=ids.get(bb.toLowerCase()),i=nodes.length;
+ nodes.push({name,parent,d:nodes[parent].d+1,kids:[]});nodes[parent].kids.push(i);ids.set(name,i);}
+ return nodes;
+}
+function draw(nodes,count,current,solution,final,W=640,H=440){
+ const leaves=[];function position(i){const a=nodes[i];if(!a.kids.length){a.l=leaves.length;leaves.push(i);}else{a.kids.forEach(position);a.l=(nodes[a.kids[0]].l+nodes[a.kids.at(-1)].l)/2;}}
+ position(0);
+ const max=Math.max(...nodes.map(n=>n.d)), width=Math.min(108,(W-24)/Math.max(1,leaves.length)-4), dy=(H-76)/Math.max(1,max-1), h=Math.min(35,dy*.67);
+ const x=a=>leaves.length===1?W/2:12+(a.l+.5)*(W-24)/leaves.length;
+ const y=a=>38+(a.d-1)*dy;
+ const shown=nodes.slice(0,count), best=shown.reduce((a,b)=>a.d>=b.d?a:b), chain=new Set();
+ if(final){let a=best;while(a){chain.add(a);a=nodes[a.parent];}}
+ let out='<defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="var(--muted)"/></marker></defs>';
+ shown.forEach((a,i)=>{if(i===0)return;const b=nodes[a.parent],c=chain.has(a)?'var(--pine)':i===current?'var(--cyan)':'var(--muted)';
+ out+=`<path d="M${x(b)} ${y(b)+h/2} L${x(a)} ${y(a)-h/2}" stroke="${c}" stroke-width="${chain.has(a)||i===current?3:1.3}" fill="none" marker-end="url(#arrow)"/>`;});
+ shown.forEach((a,i)=>{const active=i===current,win=chain.has(a),source=solution&&current>0&&i===nodes[current].parent;
+ const fs=Math.max(3,Math.min(12,width/7,h*.55)), short=a.name.length>Math.max(2,Math.floor(width/(fs*.57))-1)?a.name.slice(0,Math.max(1,Math.floor(width/(fs*.57))-2))+"…":a.name;
+ out+=`<g><title>${a.name}</title><rect x="${x(a)-width/2}" y="${y(a)-h/2}" width="${width}" height="${h}" rx="${Math.min(7,h/4)}" fill="${win?'var(--pine-soft)':'var(--panel)'}" stroke="${active?'var(--cyan)':win?'var(--pine)':source?'var(--yellow)':'var(--line)'}" stroke-width="${active||win||source?2.5:1}"/><text x="${x(a)}" y="${y(a)+(solution?-.1*h:fs*.34)}" text-anchor="middle" fill="var(--ink)" font-size="${fs}" font-family="monospace">${short}</text>${solution?`<text x="${x(a)}" y="${y(a)+h*.35}" text-anchor="middle" font-size="${Math.min(10,h*.34)}" fill="var(--pine)">${a.d}</text>`:''}</g>`;});
+ return out;
+}
+function frames(t,mode){
+ const nodes=tree(t.pairs),sol=mode==="solution", F=[];
+ F.push({svg:draw(nodes,1,0,sol,false),caption:sol?"شروع: depth ریشه برابر ۱ است.":"قبل از بازنشرها، فقط Polycarp پست رو داره. هر خط input یک نفر جدید به شکل اضافه می‌کنه.",status:sol?"max = 1":"۱ نفر"});
+ let max=1;
+ t.pairs.forEach(([a,b],i)=>{const v=nodes[i+1],p=nodes[v.parent];max=Math.max(max,v.d);
+ F.push({svg:draw(nodes,i+2,i+1,sol,false),caption:sol?`<code>${a} reposted ${b}</code><br>بعد از lowercase: <code>${v.name}</code> از <code>${p.name}</code> می‌گیره. depth جدید = ${p.d} + 1 = <b>${v.d}</b>. بیشترین مقدار تا اینجا ${max} است.`:`خط ${i+2}: <code>${a} reposted ${b}</code><br>فلش از ${b} به ${a} می‌ره، چون پست از منبع به نفر جدید رسیده. ${i===0?"حدس بزن اگر بازنشر بعدی از ریشه باشه یا از این نفر، مسیرها چه فرقی می‌کنن؟":""}`,status:sol?`max = ${max}`:`${i+2} نفر`});
+ });
+ F.push({svg:draw(nodes,nodes.length,-1,sol,true),caption:`مسیر سبز یک بلندترین زنجیره است: <b>${max} نفر</b> (با خود Polycarp). ${nodes.length===max?"اینجا همه در یک مسیر هستن.":"تعداد کل نفرات "+nodes.length+" است، ولی همه در یک مسیر نیستن."} ${t.ans===null?"":`output رسمی: <code>${t.ans}</code>`}`,status:`output = ${max}`});
+ return F;
+}
+function lab(){
+ const a=+ $("a").value, source=["polycarp","ali","sara"][a];
+ $("aV").textContent=source;
+ const nodes=tree([["ali","polycarp"],["sara","ali"],["dana",source]]);
+ $("labSvg").innerHTML=draw(nodes,4,3,false,true,380,330);
+ $("read").innerHTML=`<tr><td>منبع Dana</td><td class="num">${source}</td></tr><tr><td>تعداد کل افراد</td><td>4</td></tr><tr><td>بلندترین زنجیره</td><td>${Math.max(...nodes.map(n=>n.d))}</td></tr>`;
+}
+const LAB_INPUTS=["a"];
+/* ====== GENERIC ENGINE (keep) ====== */
+const $=id=>document.getElementById(id);
+let T=SAMPLES[0], mode="problem", step=0, timer=null, unlocked=false, F=[];
+function fmt(x){ if(typeof x!=="number") return String(x); if(Math.abs(x-Math.round(x))<1e-12) return String(Math.round(x)); return String(parseFloat(x.toFixed(7))); }
+function rebuild(){ F=frames(T,mode); step=Math.min(step,F.length-1); }
+function render(){
+  const f=F[step];
+  $("board").innerHTML=f.svg; $("caption").innerHTML=f.caption; $("sum").textContent=f.status||"";
+  $("badge").hidden=!f.distorted;
+  $("progress").innerHTML=F.map((_,k)=>`<i class="${k<=step?"on":""}"></i>`).join("");
+  $("prev").disabled=step===0; $("next").disabled=step>=F.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="پخش";}
+function play(){
+  if(timer){stop();return;}
+  if(step>=F.length-1) step=0;
+  $("play").textContent="توقف"; render();
+  timer=setInterval(()=>{ if(step>=F.length-1){stop();return;} step++; render(); },1700/parseFloat($("speed").value));
+}
+$("play").onclick=play;
+$("next").onclick=()=>{stop(); if(step<F.length-1){step++;render();}};
+$("prev").onclick=()=>{stop(); if(step>0){step--;render();}};
+$("reset").onclick=()=>{stop();step=0;render();};
+$("speed").onchange=()=>{if(timer){stop();play();}};
+function setMode(m){ stop(); mode=m; step=0;
+  $("mProblem").setAttribute("aria-pressed",m==="problem"); $("mSolution").setAttribute("aria-pressed",m==="solution");
+  rebuild(); render(); }
+$("mProblem").onclick=()=>{$("warn").classList.remove("show");setMode("problem");};
+$("mSolution").onclick=()=>{ if(unlocked) setMode("solution"); else $("warn").classList.add("show"); };
+$("unlock").onclick=()=>{unlocked=true;$("warn").classList.remove("show");setMode("solution");};
+const tabs=$("tabs");
+function selectTest(t,btn){ stop(); T=t; step=0;
+  tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  if(btn) btn.setAttribute("aria-pressed","true");
+  rebuild(); render(); }
+SAMPLES.forEach((s,k)=>{ const b=document.createElement("button"); b.className="chip"; b.style.direction="ltr";
+  b.textContent=`#${k+1}  (${label(s)})`; b.setAttribute("aria-pressed",k===0); b.onclick=()=>selectTest(s,b); tabs.appendChild(b); });
+$("customBtn").onclick=()=>{ const err=$("customErr"); err.textContent="";
+  const raw=$("customIn").value;
+  if(!raw.trim()){err.textContent="اول input رو وارد کن.";return;}
+  try{ selectTest(parseTest(raw),null); }catch(e){ err.textContent=e.message; } };
+LAB_INPUTS.forEach(id=>$(id).addEventListener("input",lab));
+rebuild(); render(); lab();
+})();
+</script>
+</body>
+</html>
